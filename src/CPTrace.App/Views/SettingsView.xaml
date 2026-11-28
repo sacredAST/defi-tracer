@@ -1,0 +1,103 @@
+<UserControl x:Class="CPTrace.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" Margin="0,0,24,40">
+
+            <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
+
+            <TextBlock Text="Appearance" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Theme" Width="160" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="220" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Accent color" Width="160" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding AccentPresets}" SelectedItem="{Binding AccentColor}" Width="220" />
+            </StackPanel>
+            <Button Content="Preview theme" Command="{Binding PreviewThemeCommand}"
+                    Margin="160,0,0,24" HorizontalAlignment="Left" />
+
+            <TextBlock Text="Proxy" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Type" Width="160" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding ProxyKinds}" SelectedItem="{Binding SelectedProxyKind}" Width="220" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Host" Width="160" VerticalAlignment="Center" />
+                <TextBox Text="{Binding ProxyHost, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Port" Width="160" VerticalAlignment="Center" />
+                <TextBox Text="{Binding ProxyPort, UpdateSourceTrigger=PropertyChanged}" Width="120" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Username (optional)" Width="160" VerticalAlignment="Center" />
+                <TextBox Text="{Binding ProxyUsername, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                <TextBlock Text="Password (optional)" Width="160" VerticalAlignment="Center" />
+                <TextBox Text="{Binding ProxyPassword, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+            </StackPanel>
+
+            <TextBlock Text="Refresh intervals" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="TVL refresh (seconds)" Width="200" VerticalAlignment="Center" />
+                <TextBox Text="{Binding TvlRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                <TextBlock Text="RPC health refresh (seconds)" Width="200" VerticalAlignment="Center" />
+                <TextBox Text="{Binding RpcHealthRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
+            </StackPanel>
+
+            <TextBlock Text="RPC endpoints" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <ListView ItemsSource="{Binding Endpoints}" MaxHeight="260" Margin="0,0,0,12" BorderThickness="1">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Chain" Width="140" DisplayMemberBinding="{Binding ChainSlug}" />
+                        <GridViewColumn Header="Name" Width="160" DisplayMemberBinding="{Binding Name}" />
+                        <GridViewColumn Header="URL" Width="220" DisplayMemberBinding="{Binding Url}" />
+                        <GridViewColumn Header="Status" Width="180" DisplayMemberBinding="{Binding TestStatus}" />
+                        <GridViewColumn Header="">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Test" Margin="0,0,4,0"
+                                                Command="{Binding DataContext.TestEndpointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Content="Remove"
+                                                Command="{Binding DataContext.RemoveEndpointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <TextBlock Text="Add endpoint" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                <TextBox ui:ControlHelper.PlaceholderText="Chain (e.g. Ethereum)"
+                         Text="{Binding NewEndpointChainSlug, UpdateSourceTrigger=PropertyChanged}"
+                         Width="160" Margin="0,0,8,0" />
+                <TextBox ui:ControlHelper.PlaceholderText="Name"
+                         Text="{Binding NewEndpointName, UpdateSourceTrigger=PropertyChanged}"
+                         Width="140" Margin="0,0,8,0" />
+                <TextBox ui:ControlHelper.PlaceholderText="https://..."
+                         Text="{Binding NewEndpointUrl, UpdateSourceTrigger=PropertyChanged}"
+                         Width="280" Margin="0,0,8,0" />
+                <Button Content="Add" Command="{Binding AddEndpointCommand}" />
+            </StackPanel>
+
+            <Button Content="Save settings" Command="{Binding SaveCommand}"
+                    HorizontalAlignment="Left" Margin="0,8,0,0" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,8,0,0" Opacity="0.8" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

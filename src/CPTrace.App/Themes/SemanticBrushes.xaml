@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        App-specific semantic brushes layered on top of ModernWpf's theme resources.
+        Keeping our own custom styles bound to these (rather than ModernWpf keys directly)
+        means a future second theme pack (e.g. Material) only needs to redefine this file.
+    -->
+    <SolidColorBrush x:Key="HealthOnlineBrush" Color="#2E7D32" />
+    <SolidColorBrush x:Key="HealthSlowBrush" Color="#F9A825" />
+    <SolidColorBrush x:Key="HealthDownBrush" Color="#C62828" />
+    <SolidColorBrush x:Key="HealthUnknownBrush" Color="#9E9E9E" />
+
+    <SolidColorBrush x:Key="PositiveChangeBrush" Color="#2E7D32" />
+    <SolidColorBrush x:Key="NegativeChangeBrush" Color="#C62828" />
+</ResourceDictionary>
