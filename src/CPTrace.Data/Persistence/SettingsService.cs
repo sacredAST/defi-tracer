@@ -9,7 +9,7 @@ namespace CPTrace.Data.Persistence;
 /// AppSettings at runtime; the HTTP/RPC layers read proxy + endpoint config through this
 /// so Settings changes apply immediately without recreating clients.
 /// </summary>
-public sealed class SettingsService : IProxyConfigProvider, IRpcEndpointStore
+public sealed class SettingsService : IProxyConfigProvider, IRpcEndpointStore, IWatchlistStore, IAlertStore
 {
     private readonly ISettingsStore _store;
     private AppSettings _settings;
@@ -58,6 +58,54 @@ public sealed class SettingsService : IProxyConfigProvider, IRpcEndpointStore
         _settings.RpcEndpoints.RemoveAll(e =>
             string.Equals(e.ChainSlug, chainSlug, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(e.Url, url, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public event EventHandler? WatchlistChanged;
+
+    public IReadOnlyList<WatchItem> GetWatchlist() => _settings.Watchlist.ToList();
+
+    public bool IsWatched(WatchKind kind, string key) => FindWatchItem(kind, key) is not null;
+
+    public async Task<bool> ToggleAsync(WatchKind kind, string key, string name, CancellationToken ct = default)
+    {
+        var existing = FindWatchItem(kind, key);
+        if (existing is not null)
+        {
+            _settings.Watchlist.Remove(existing);
+        }
+        else
+        {
+            _settings.Watchlist.Add(new WatchItem { Kind = kind, Key = key, Name = name });
+        }
+
+        await _store.SaveAsync(_settings, ct);
+        WatchlistChanged?.Invoke(this, EventArgs.Empty);
+        return existing is null;
+    }
+
+    private WatchItem? FindWatchItem(WatchKind kind, string key) =>
+        _settings.Watchlist.FirstOrDefault(w => w.Kind == kind && string.Equals(w.Key, key, StringComparison.OrdinalIgnoreCase));
+
+    public event EventHandler? AlertRulesChanged;
+
+    public IReadOnlyList<AlertRule> GetAlertRules() => _settings.AlertRules.ToList();
+
+    public async Task AddAlertRuleAsync(AlertRule rule, CancellationToken ct = default)
+    {
+        _settings.AlertRules.Add(rule);
+        await SaveAlertRulesAsync(ct);
+    }
+
+    public async Task RemoveAlertRuleAsync(Guid id, CancellationToken ct = default)
+    {
+        _settings.AlertRules.RemoveAll(r => r.Id == id);
+        await SaveAlertRulesAsync(ct);
+    }
+
+    public async Task SaveAlertRulesAsync(CancellationToken ct = default)
+    {
+        await _store.SaveAsync(_settings, ct);
+        AlertRulesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ReplaceSettings(AppSettings settings) => _settings = settings;

@@ -11,4 +11,7 @@ public sealed class Protocol
     public double? Change7dPct { get; init; }
     public string? LogoUrl { get; init; }
     public string? Url { get; init; }
+
+    /// <summary>Governance/TVL-tracked token contract, as DefiLlama reports it (e.g. "ethereum:0xabc…"); null if none.</summary>
+    public string? ContractAddress { get; init; }
 }

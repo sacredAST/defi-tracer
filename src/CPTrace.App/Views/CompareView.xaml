@@ -1,0 +1,209 @@
+<UserControl x:Class="CPTrace.App.Views.CompareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    <Grid Margin="32,26,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: title, then range and mode segmented controls -->
+        <Grid Margin="0,0,0,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Compare" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Overlay the TVL history of up to five chains or protocols. Use % change to compare growth regardless of size."
+                           Style="{StaticResource PageSubtitleStyle}" MaxWidth="640" HorizontalAlignment="Left" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0">
+                <Border Style="{StaticResource SegmentGroupBorderStyle}" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="% change" GroupName="Mode" Style="{StaticResource SegmentRadioStyle}"
+                                     IsChecked="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Percent}" />
+                        <RadioButton Content="USD" GroupName="Mode" Style="{StaticResource SegmentRadioStyle}"
+                                     IsChecked="{Binding SelectedMode, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Usd}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SegmentGroupBorderStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="30D" GroupName="Range" Style="{StaticResource SegmentRadioStyle}"
+                                     IsChecked="{Binding SelectedRange, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Days30}" />
+                        <RadioButton Content="90D" GroupName="Range" Style="{StaticResource SegmentRadioStyle}"
+                                     IsChecked="{Binding SelectedRange, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Days90}" />
+                        <RadioButton Content="1Y" GroupName="Range" Style="{StaticResource SegmentRadioStyle}"
+                                     IsChecked="{Binding SelectedRange, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Year1}" />
+                        <RadioButton Content="All" GroupName="Range" Style="{StaticResource SegmentRadioStyle}"
+                                     IsChecked="{Binding SelectedRange, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=All}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Picker panel -->
+            <Border Style="{StaticResource CardBorderStyle}" Padding="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="18">
+                        <TextBlock Text="Add a series" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource CardCaptionStyle}" Margin="0,2,0,12" TextWrapping="Wrap" />
+
+                        <Grid Margin="0,0,0,8" IsEnabled="{Binding CanAddMore}">
+                            <TextBox Style="{StaticResource SearchBoxStyle}" AutomationProperties.Name="Search chains and protocols"
+                                     ui:ControlHelper.PlaceholderText="Search chains and protocols..."
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            <Viewbox Width="14" Height="14" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="12,0,0,0">
+                                <ui:SymbolIcon Symbol="Find" Foreground="{DynamicResource SystemControlForegroundBaseMediumHighBrush}" />
+                            </Viewbox>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding SearchResults}" Margin="0,0,0,8" IsEnabled="{Binding CanAddMore}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                            Margin="0,0,0,6" Padding="10,8" BorderThickness="0"
+                                            Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Name, StringFormat='Add {0}'}">
+                                        <Grid Width="270">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11" Opacity="0.55">
+                                                    <Run Text="{Binding KindLabel, Mode=OneWay}" />
+                                                    <Run Text="·" />
+                                                    <Run Text="{Binding TvlUsd, Mode=OneWay, Converter={StaticResource CompactNumberConverter}}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="&#xE710;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="FROM YOUR WATCHLIST" Style="{StaticResource KpiLabelStyle}" Margin="0,8,0,8" />
+                        <TextBlock Text="Star chains or protocols to add them here in one click." Opacity="0.55" FontSize="12" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding QuickAdd.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding QuickAdd}" IsEnabled="{Binding CanAddMore}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource GhostButtonStyle}" Margin="0,0,6,6" Padding="10,5"
+                                            Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Name, StringFormat='Add {0}'}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,0,6,0"
+                                                       Foreground="{DynamicResource HealthSlowBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" FontSize="12" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Margin="0,18,0,8">
+                            <TextBlock Text="COMPARING" Style="{StaticResource KpiLabelStyle}" />
+                            <Button Content="Clear all" Style="{StaticResource GhostButtonStyle}" Padding="8,3" FontSize="11"
+                                    HorizontalAlignment="Right" Command="{Binding ClearCommand}"
+                                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </Grid>
+                        <TextBlock Text="Nothing selected yet." Opacity="0.55" FontSize="12"
+                                   Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
+                        <ItemsControl ItemsSource="{Binding Selected}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Brush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11" Opacity="0.55">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="{Binding KindLabel}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                                                    <Setter Property="Text" Value="Loading history…" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Error}" FontSize="11" Foreground="{DynamicResource HealthDownBrush}"
+                                                           Visibility="{Binding Error, Converter={StaticResource NullToVisibilityConverter}}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource GhostButtonStyle}" BorderThickness="0" Padding="6,4"
+                                                    ToolTip="Remove" AutomationProperties.Name="{Binding Name, StringFormat='Remove {0}'}"
+                                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Chart -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource CardCaptionStyle}" TextWrapping="Wrap" Margin="0,10,0,0"
+                           Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}"
+                           Text="Chain history uses DefiLlama's historical series, which leaves out some categories (such as liquid staking) that the live totals on the Dashboard include — so a chain's latest point here can sit below its Dashboard TVL." />
+                <Grid>
+                    <lvc:CartesianChart Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"
+                                        Background="Transparent" TooltipPosition="Top" LegendPosition="Hidden"
+                                        Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                        <TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="40" Opacity="0.3" HorizontalAlignment="Center" />
+                        <TextBlock Text="Pick something to compare" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                        <TextBlock Text="Search on the left, or add straight from your watchlist." Opacity="0.6" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

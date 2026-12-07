@@ -27,11 +27,23 @@ public sealed class DynamicWebProxy : IWebProxy
             return null;
         }
 
+        if (settings.Kind == ProxyKind.System)
+        {
+            Credentials = CredentialCache.DefaultCredentials;
+            return WebRequest.GetSystemWebProxy().GetProxy(destination);
+        }
+
         Credentials = string.IsNullOrEmpty(settings.Username)
             ? null
             : new NetworkCredential(settings.Username, settings.Password);
 
-        var scheme = settings.Kind == ProxyKind.Socks5 ? "socks5" : "http";
+        var scheme = settings.Kind switch
+        {
+            ProxyKind.Https => "https",
+            ProxyKind.Socks4 => "socks4",
+            ProxyKind.Socks5 => "socks5",
+            _ => "http",
+        };
         return new Uri($"{scheme}://{settings.Host}:{settings.Port}");
     }
 

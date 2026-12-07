@@ -72,6 +72,44 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public async Task ToggleAsync_StarsThenUnstars_AndSavesEachTime()
+    {
+        var store = new FakeSettingsStore(new AppSettings());
+        var service = new SettingsService(store);
+
+        Assert.True(await service.ToggleAsync(WatchKind.Protocol, "aave-v3", "Aave V3"));
+        Assert.True(service.IsWatched(WatchKind.Protocol, "AAVE-V3"));
+        Assert.Single(store.Saved!.Watchlist);
+
+        Assert.False(await service.ToggleAsync(WatchKind.Protocol, "aave-v3", "Aave V3"));
+        Assert.False(service.IsWatched(WatchKind.Protocol, "aave-v3"));
+        Assert.Empty(store.Saved!.Watchlist);
+    }
+
+    [Fact]
+    public async Task ToggleAsync_TreatsSameKeyOfDifferentKindsAsSeparateItems()
+    {
+        var service = new SettingsService(new FakeSettingsStore(new AppSettings()));
+
+        await service.ToggleAsync(WatchKind.Chain, "Base", "Base");
+
+        Assert.True(service.IsWatched(WatchKind.Chain, "Base"));
+        Assert.False(service.IsWatched(WatchKind.Protocol, "Base"));
+    }
+
+    [Fact]
+    public async Task ToggleAsync_RaisesWatchlistChanged()
+    {
+        var service = new SettingsService(new FakeSettingsStore(new AppSettings()));
+        var raised = 0;
+        service.WatchlistChanged += (_, _) => raised++;
+
+        await service.ToggleAsync(WatchKind.Chain, "Ethereum", "Ethereum");
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public async Task PersistAsync_SavesCurrentSettingsToStore()
     {
         var store = new FakeSettingsStore(new AppSettings { RpcEndpoints = { } });

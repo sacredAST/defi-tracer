@@ -6,97 +6,214 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="760" Margin="0,0,24,40">
+        <StackPanel MaxWidth="1024" Margin="32,26,32,40" HorizontalAlignment="Left">
 
-            <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16" />
-
-            <TextBlock Text="Appearance" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="Theme" Width="160" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="220" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="Accent color" Width="160" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding AccentPresets}" SelectedItem="{Binding AccentColor}" Width="220" />
-            </StackPanel>
-            <Button Content="Preview theme" Command="{Binding PreviewThemeCommand}"
-                    Margin="160,0,0,24" HorizontalAlignment="Left" />
-
-            <TextBlock Text="Proxy" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="Type" Width="160" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding ProxyKinds}" SelectedItem="{Binding SelectedProxyKind}" Width="220" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="Host" Width="160" VerticalAlignment="Center" />
-                <TextBox Text="{Binding ProxyHost, UpdateSourceTrigger=PropertyChanged}" Width="320" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="Port" Width="160" VerticalAlignment="Center" />
-                <TextBox Text="{Binding ProxyPort, UpdateSourceTrigger=PropertyChanged}" Width="120" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="Username (optional)" Width="160" VerticalAlignment="Center" />
-                <TextBox Text="{Binding ProxyUsername, UpdateSourceTrigger=PropertyChanged}" Width="320" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-                <TextBlock Text="Password (optional)" Width="160" VerticalAlignment="Center" />
-                <TextBox Text="{Binding ProxyPassword, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Appearance, network, refresh cadence, and the RPC endpoints CPTrace checks." Style="{StaticResource PageSubtitleStyle}" />
             </StackPanel>
 
-            <TextBlock Text="Refresh intervals" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <TextBlock Text="TVL refresh (seconds)" Width="200" VerticalAlignment="Center" />
-                <TextBox Text="{Binding TvlRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-                <TextBlock Text="RPC health refresh (seconds)" Width="200" VerticalAlignment="Center" />
-                <TextBox Text="{Binding RpcHealthRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
-            </StackPanel>
-
-            <TextBlock Text="RPC endpoints" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-            <ListView ItemsSource="{Binding Endpoints}" MaxHeight="260" Margin="0,0,0,12" BorderThickness="1">
-                <ListView.View>
-                    <GridView>
-                        <GridViewColumn Header="Chain" Width="140" DisplayMemberBinding="{Binding ChainSlug}" />
-                        <GridViewColumn Header="Name" Width="160" DisplayMemberBinding="{Binding Name}" />
-                        <GridViewColumn Header="URL" Width="220" DisplayMemberBinding="{Binding Url}" />
-                        <GridViewColumn Header="Status" Width="180" DisplayMemberBinding="{Binding TestStatus}" />
-                        <GridViewColumn Header="">
-                            <GridViewColumn.CellTemplate>
+            <!-- Appearance -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <Viewbox Width="15" Height="15"><ui:SymbolIcon Symbol="Font" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" /></Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Appearance" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Theme, surface style, and accent color — applied instantly" Style="{StaticResource CardCaptionStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Theme" Width="140" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="220" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Style" Width="140" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}" Width="220" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Accent color" Width="140" VerticalAlignment="Center" />
+                        <ItemsControl ItemsSource="{Binding AccentPresets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="Test" Margin="0,0,4,0"
-                                                Command="{Binding DataContext.TestEndpointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}" />
-                                        <Button Content="Remove"
-                                                Command="{Binding DataContext.RemoveEndpointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}" />
-                                    </StackPanel>
+                                    <Button Style="{StaticResource SwatchButtonStyle}"
+                                            Background="{Binding}"
+                                            BorderBrush="{DynamicResource CardBorderBrush}"
+                                            Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Button.Tag>
+                                            <MultiBinding Converter="{StaticResource StringEqualsConverter}">
+                                                <Binding Path="." />
+                                                <Binding Path="DataContext.AccentColor" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                            </MultiBinding>
+                                        </Button.Tag>
+                                    </Button>
                                 </DataTemplate>
-                            </GridViewColumn.CellTemplate>
-                        </GridViewColumn>
-                    </GridView>
-                </ListView.View>
-            </ListView>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
 
-            <TextBlock Text="Add endpoint" FontWeight="SemiBold" Margin="0,0,0,8" />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-                <TextBox ui:ControlHelper.PlaceholderText="Chain (e.g. Ethereum)"
-                         Text="{Binding NewEndpointChainSlug, UpdateSourceTrigger=PropertyChanged}"
-                         Width="160" Margin="0,0,8,0" />
-                <TextBox ui:ControlHelper.PlaceholderText="Name"
-                         Text="{Binding NewEndpointName, UpdateSourceTrigger=PropertyChanged}"
-                         Width="140" Margin="0,0,8,0" />
-                <TextBox ui:ControlHelper.PlaceholderText="https://..."
-                         Text="{Binding NewEndpointUrl, UpdateSourceTrigger=PropertyChanged}"
-                         Width="280" Margin="0,0,8,0" />
-                <Button Content="Add" Command="{Binding AddEndpointCommand}" />
-            </StackPanel>
+            <!-- Window & tray -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <TextBlock Text="&#xE737;" FontFamily="Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Window &amp; tray" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="What the close button does — click Save to apply" Style="{StaticResource CardCaptionStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Keep running in the tray when closed" FontWeight="SemiBold" />
+                            <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" FontSize="12" Foreground="{DynamicResource AppTextMutedBrush}"
+                                       Text="Closing the window hides CPTrace to the notification area so data refresh and alerts keep running. Quit from the tray icon's menu. Turn off to exit on close." />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1" IsOn="{Binding CloseToTray}" OnContent="On" OffContent="Off" VerticalAlignment="Center"
+                                         AutomationProperties.Name="Keep running in the tray when closed" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Proxy -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <Viewbox Width="15" Height="15"><ui:SymbolIcon Symbol="Globe" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" /></Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Proxy" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Route DefiLlama and RPC traffic through a proxy" Style="{StaticResource CardCaptionStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Type" Width="140" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding ProxyKinds}" SelectedItem="{Binding SelectedProxyKind}" Width="220" />
+                    </StackPanel>
+                    <TextBlock Text="No host/port needed for this proxy type (System uses your OS-configured proxy automatically)."
+                               Opacity="0.6" FontSize="12" Margin="0,0,0,10"
+                               Visibility="{Binding IsManualProxy, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
+                    <StackPanel Visibility="{Binding IsManualProxy, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Host" Width="140" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding ProxyHost, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Port" Width="140" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding ProxyPort, UpdateSourceTrigger=PropertyChanged}" Width="120" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Username (optional)" Width="140" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding ProxyUsername, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Password (optional)" Width="140" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding ProxyPassword, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Refresh intervals -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <Viewbox Width="15" Height="15"><ui:SymbolIcon Symbol="Clock" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" /></Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Refresh intervals" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="How often CPTrace pulls fresh TVL data" Style="{StaticResource CardCaptionStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="TVL refresh (seconds)" Width="240" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding TvlRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="RPC health refresh (seconds)" Width="240" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding RpcHealthRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- RPC endpoints -->
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16" Padding="18,18,18,10">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <Viewbox Width="15" Height="15"><ui:SymbolIcon Symbol="Target" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" /></Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="RPC endpoints" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Per-chain endpoints used for health and latency checks" Style="{StaticResource CardCaptionStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <ListView ItemsSource="{Binding Endpoints}" MaxHeight="260" Margin="0,0,0,12" BorderThickness="0" Background="Transparent"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource ModernRowStyle}" />
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView ColumnHeaderContainerStyle="{StaticResource FlatGridViewColumnHeaderStyle}">
+                                <GridViewColumn Header="CHAIN" Width="130" DisplayMemberBinding="{Binding ChainSlug}" />
+                                <GridViewColumn Header="NAME" Width="150" DisplayMemberBinding="{Binding Name}" />
+                                <GridViewColumn Header="URL" Width="220" DisplayMemberBinding="{Binding Url}" />
+                                <GridViewColumn Header="STATUS" Width="130" DisplayMemberBinding="{Binding TestStatus}" />
+                                <GridViewColumn Header="">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="Test" Margin="0,0,6,0" Style="{StaticResource GhostButtonStyle}"
+                                                        Command="{Binding DataContext.TestEndpointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="Remove" Style="{StaticResource GhostButtonStyle}"
+                                                        Command="{Binding DataContext.RemoveEndpointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <TextBlock Text="Add endpoint" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBox ui:ControlHelper.PlaceholderText="Chain (e.g. Ethereum)"
+                                 Text="{Binding NewEndpointChainSlug, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="160" Margin="0,0,8,0" />
+                        <TextBox ui:ControlHelper.PlaceholderText="Name"
+                                 Text="{Binding NewEndpointName, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="140" Margin="0,0,8,0" />
+                        <TextBox ui:ControlHelper.PlaceholderText="https://..."
+                                 Text="{Binding NewEndpointUrl, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="280" Margin="0,0,8,0" />
+                        <Button Content="Add" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddEndpointCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
 
             <Button Content="Save settings" Command="{Binding SaveCommand}"
-                    HorizontalAlignment="Left" Margin="0,8,0,0" />
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,8,0,0" Opacity="0.8" />
+                    Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,0" />
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,10,0,0" Opacity="0.8" />
 
         </StackPanel>
     </ScrollViewer>

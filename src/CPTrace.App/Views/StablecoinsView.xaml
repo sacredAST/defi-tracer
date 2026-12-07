@@ -1,0 +1,173 @@
+<UserControl x:Class="CPTrace.App.Views.StablecoinsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:behaviors="clr-namespace:CPTrace.App.Behaviors"
+             Loaded="OnLoaded">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ChangePill">
+            <Border Style="{StaticResource PillStyle}" HorizontalAlignment="Right"
+                    Background="{Binding Converter={StaticResource ChangeToBrushConverter}, ConverterParameter=Soft}">
+                <TextBlock Text="{Binding Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource PillTextStyle}"
+                           Foreground="{Binding Converter={StaticResource ChangeToBrushConverter}}" />
+            </Border>
+        </DataTemplate>
+        <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridColumnHeaderStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="32,26,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Margin="0,0,0,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Stablecoins" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="Circulating supply, supply growth and peg health for every stablecoin DefiLlama tracks." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0">
+                <Grid Width="240" Margin="0,0,10,0">
+                    <TextBox Style="{StaticResource SearchBoxStyle}" AutomationProperties.Name="Search stablecoins"
+                             ui:ControlHelper.PlaceholderText="Search name, symbol, type..."
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Viewbox Width="14" Height="14" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="12,0,0,0">
+                        <ui:SymbolIcon Symbol="Find" Foreground="{DynamicResource SystemControlForegroundBaseMediumHighBrush}" />
+                    </Viewbox>
+                </Grid>
+                <Button Style="{DynamicResource GhostButtonStyle}" Content="Export" ContentTemplate="{StaticResource ExportButtonContent}"
+                        ContextMenu="{StaticResource ExportContextMenu}" behaviors:DropDownMenu.IsEnabled="True"
+                        AutomationProperties.Name="Export stablecoins" Margin="0,0,10,0" />
+                <Button Command="{Binding RefreshCommand}" Style="{DynamicResource PrimaryButtonStyle}" AutomationProperties.Name="Refresh">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Refresh" Margin="0,0,6,0" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- KPIs -->
+        <Grid Grid.Row="1" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="TOTAL SUPPLY" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding TotalCirculatingUsd, Converter={StaticResource CompactNumberConverter}}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Style="{StaticResource KpiCaptionStyle}">
+                        <Run Text="{Binding TotalChange7dPct, Mode=OneWay, Converter={StaticResource ChangePercentConverter}}" FontWeight="Bold"
+                             Foreground="{Binding TotalChange7dPct, Converter={StaticResource ChangeToBrushConverter}}" />
+                        <Run Text="over 7 days" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="LARGEST" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding LeaderName}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="{Binding LeaderSharePct, StringFormat='{}{0:0.0}% of all stablecoin supply'}" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="OFF-PEG (≥1%)" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding DepeggedCount}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="USD coins over $10M trading 1%+ away from $1" Style="{StaticResource KpiCaptionStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="6" Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="TRACKED" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding CoinCount, StringFormat='{}{0:N0}'}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="{Binding LastUpdatedAt, StringFormat='Loaded {0:HH:mm:ss}', TargetNullValue='Loading…'}" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Table -->
+        <Border Grid.Row="2" Style="{DynamicResource CardBorderStyle}" Padding="0,4,0,0">
+            <Grid>
+                <DataGrid ItemsSource="{Binding Items}" Style="{StaticResource ModernDataGridStyle}" AutomationProperties.Name="Stablecoins table">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="STABLECOIN" Width="2*" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Symbol}" FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="MECHANISM" Width="1.3*" SortMemberPath="PegMechanism">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource PillStyle}" Background="{DynamicResource CardHoverBackgroundBrush}" HorizontalAlignment="Left"
+                                            Visibility="{Binding PegMechanism, Converter={StaticResource NullToVisibilityConverter}}">
+                                        <TextBlock Text="{Binding PegMechanism}" FontSize="12" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="PRICE" Width="*" SortMemberPath="Price" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding Price, StringFormat='${0:0.0000}', TargetNullValue='—'}" Style="{StaticResource NumberCellTextStyle}" />
+                                        <TextBlock FontSize="11" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"
+                                                   Text="{Binding PegDeviationPct, Converter={StaticResource ChangePercentConverter}}"
+                                                   Foreground="{Binding PegDeviationPct, Converter={StaticResource ChangeToBrushConverter}}"
+                                                   Visibility="{Binding PegDeviationPct, Converter={StaticResource NullToVisibilityConverter}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="CIRCULATING" Width="1.2*" SortMemberPath="CirculatingUsd" HeaderStyle="{StaticResource RightHeader}"
+                                            Binding="{Binding CirculatingUsd, Converter={StaticResource CompactNumberConverter}}"
+                                            ElementStyle="{StaticResource NumberCellTextStyle}" SortDirection="Descending" />
+                        <DataGridTemplateColumn Header="24H" Width="*" SortMemberPath="Change1dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change1dPct}" ContentTemplate="{StaticResource ChangePill}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="7D" Width="*" SortMemberPath="Change7dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change7dPct}" ContentTemplate="{StaticResource ChangePill}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="30D" Width="*" SortMemberPath="Change30dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change30dPct}" ContentTemplate="{StaticResource ChangePill}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="CHAINS" Width="0.7*" SortMemberPath="ChainCount" HeaderStyle="{StaticResource RightHeader}"
+                                            Binding="{Binding ChainCount}" ElementStyle="{StaticResource NumberCellTextStyle}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource MarketStateOverlay}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

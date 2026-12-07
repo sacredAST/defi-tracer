@@ -1,0 +1,1472 @@
+﻿[
+    {
+        "name":  "Ethereum",
+        "symbol":  "ETH",
+        "tvl":  69314159775
+    },
+    {
+        "name":  "Solana",
+        "symbol":  "SOL",
+        "tvl":  8578235757
+    },
+    {
+        "name":  "Tron",
+        "symbol":  "TRX",
+        "tvl":  6346712145
+    },
+    {
+        "name":  "Base",
+        "symbol":  null,
+        "tvl":  5496975016
+    },
+    {
+        "name":  "Binance",
+        "symbol":  "BNB",
+        "tvl":  5057422292
+    },
+    {
+        "name":  "Hyperliquid L1",
+        "symbol":  "HYPE",
+        "tvl":  3128532587
+    },
+    {
+        "name":  "Bitcoin",
+        "symbol":  "BTC",
+        "tvl":  1947860511
+    },
+    {
+        "name":  "Ink",
+        "symbol":  null,
+        "tvl":  1772300477
+    },
+    {
+        "name":  "Arbitrum",
+        "symbol":  "ARB",
+        "tvl":  1644816084
+    },
+    {
+        "name":  "Robinhood Chain",
+        "symbol":  null,
+        "tvl":  1507461367
+    },
+    {
+        "name":  "Monad",
+        "symbol":  "MON",
+        "tvl":  1233940200
+    },
+    {
+        "name":  "Optimism",
+        "symbol":  "OP",
+        "tvl":  996243155
+    },
+    {
+        "name":  "Avalanche",
+        "symbol":  "AVAX",
+        "tvl":  947340496
+    },
+    {
+        "name":  "Arc",
+        "symbol":  null,
+        "tvl":  788152122
+    },
+    {
+        "name":  "Polygon",
+        "symbol":  "POL",
+        "tvl":  572872051
+    },
+    {
+        "name":  "Plasma",
+        "symbol":  "XPL",
+        "tvl":  460874234
+    },
+    {
+        "name":  "X Layer",
+        "symbol":  "OKB",
+        "tvl":  455510098
+    },
+    {
+        "name":  "Anubis",
+        "symbol":  null,
+        "tvl":  424709740
+    },
+    {
+        "name":  "Sui",
+        "symbol":  "SUI",
+        "tvl":  399352581
+    },
+    {
+        "name":  "Stellar",
+        "symbol":  "XLM",
+        "tvl":  389828217
+    },
+    {
+        "name":  "Stable",
+        "symbol":  "STABLE",
+        "tvl":  321018306
+    },
+    {
+        "name":  "Bittensor",
+        "symbol":  "TAO",
+        "tvl":  298316643
+    },
+    {
+        "name":  "Near",
+        "symbol":  "NEAR",
+        "tvl":  294463126
+    },
+    {
+        "name":  "Ripple",
+        "symbol":  "XRP",
+        "tvl":  224652460
+    },
+    {
+        "name":  "Flare",
+        "symbol":  "FLR",
+        "tvl":  191725279
+    },
+    {
+        "name":  "TON",
+        "symbol":  "GRAM",
+        "tvl":  182967783
+    },
+    {
+        "name":  "Provenance",
+        "symbol":  "HASH",
+        "tvl":  170257905
+    },
+    {
+        "name":  "Mantle",
+        "symbol":  "MNT",
+        "tvl":  164223272
+    },
+    {
+        "name":  "Pharos",
+        "symbol":  "PROS",
+        "tvl":  162724669
+    },
+    {
+        "name":  "xDai",
+        "symbol":  "GNO",
+        "tvl":  120217000
+    },
+    {
+        "name":  "Tempo",
+        "symbol":  null,
+        "tvl":  117116858
+    },
+    {
+        "name":  "Stacks",
+        "symbol":  "STX",
+        "tvl":  95867682
+    },
+    {
+        "name":  "Cronos",
+        "symbol":  "CRO",
+        "tvl":  91777161
+    },
+    {
+        "name":  "zkLighter",
+        "symbol":  null,
+        "tvl":  77282321
+    },
+    {
+        "name":  "Morph",
+        "symbol":  "BGB",
+        "tvl":  73411987
+    },
+    {
+        "name":  "Algorand",
+        "symbol":  "ALGO",
+        "tvl":  71288062
+    },
+    {
+        "name":  "Mixin",
+        "symbol":  "XIN",
+        "tvl":  63999798
+    },
+    {
+        "name":  "dYdX",
+        "symbol":  "DYDX",
+        "tvl":  60487629
+    },
+    {
+        "name":  "Starknet",
+        "symbol":  "STRK",
+        "tvl":  56823514
+    },
+    {
+        "name":  "Katana",
+        "symbol":  "KAT",
+        "tvl":  50105090
+    },
+    {
+        "name":  "Berachain",
+        "symbol":  "BERA",
+        "tvl":  45399496
+    },
+    {
+        "name":  "Aptos",
+        "symbol":  "APT",
+        "tvl":  40345125
+    },
+    {
+        "name":  "Cardano",
+        "symbol":  "ADA",
+        "tvl":  39855908
+    },
+    {
+        "name":  "Hedera",
+        "symbol":  "HBAR",
+        "tvl":  39838401
+    },
+    {
+        "name":  "RSK",
+        "symbol":  "RIF",
+        "tvl":  39733689
+    },
+    {
+        "name":  "Pulse",
+        "symbol":  "PLS",
+        "tvl":  38669602
+    },
+    {
+        "name":  "Mezo",
+        "symbol":  "MEZO",
+        "tvl":  37779287
+    },
+    {
+        "name":  "BOT Chain",
+        "symbol":  "BOT",
+        "tvl":  34466178
+    },
+    {
+        "name":  "World Chain",
+        "symbol":  "WLD",
+        "tvl":  33811799
+    },
+    {
+        "name":  "RISE",
+        "symbol":  "RISE",
+        "tvl":  32625036
+    },
+    {
+        "name":  "Proton",
+        "symbol":  "XPR",
+        "tvl":  31432897
+    },
+    {
+        "name":  "Thorchain",
+        "symbol":  "RUNE",
+        "tvl":  27908823
+    },
+    {
+        "name":  "Plume Mainnet",
+        "symbol":  "PLUME",
+        "tvl":  27640945
+    },
+    {
+        "name":  "EOS",
+        "symbol":  "A",
+        "tvl":  26047073
+    },
+    {
+        "name":  "Injective",
+        "symbol":  "INJ",
+        "tvl":  25665539
+    },
+    {
+        "name":  "Linea",
+        "symbol":  "LINEA",
+        "tvl":  25621870
+    },
+    {
+        "name":  "Fraxtal",
+        "symbol":  "FRAX",
+        "tvl":  23547621
+    },
+    {
+        "name":  "Sei",
+        "symbol":  "SEI",
+        "tvl":  21878529
+    },
+    {
+        "name":  "BSquared",
+        "symbol":  "B2",
+        "tvl":  21123784
+    },
+    {
+        "name":  "Etherlink",
+        "symbol":  null,
+        "tvl":  19715802
+    },
+    {
+        "name":  "Unichain",
+        "symbol":  "-",
+        "tvl":  19544612
+    },
+    {
+        "name":  "Sonic",
+        "symbol":  "S",
+        "tvl":  19290760
+    },
+    {
+        "name":  "HydraDX",
+        "symbol":  "HDX",
+        "tvl":  18315326
+    },
+    {
+        "name":  "Tezos",
+        "symbol":  "XTZ",
+        "tvl":  17827296
+    },
+    {
+        "name":  "Klaytn",
+        "symbol":  "KAIA",
+        "tvl":  16266077
+    },
+    {
+        "name":  "Elysium Kinetiq",
+        "symbol":  "KNTQ",
+        "tvl":  15468771
+    },
+    {
+        "name":  "Celo",
+        "symbol":  "CELO",
+        "tvl":  13922632
+    },
+    {
+        "name":  "Filecoin",
+        "symbol":  "FIL",
+        "tvl":  13591669
+    },
+    {
+        "name":  "Canton",
+        "symbol":  "CC",
+        "tvl":  12869160
+    },
+    {
+        "name":  "Strato",
+        "symbol":  null,
+        "tvl":  12807844
+    },
+    {
+        "name":  "Elrond",
+        "symbol":  "EGLD",
+        "tvl":  12707470
+    },
+    {
+        "name":  "Fluent",
+        "symbol":  "BLEND",
+        "tvl":  12564186
+    },
+    {
+        "name":  "Citrea",
+        "symbol":  "CTR",
+        "tvl":  11877028
+    },
+    {
+        "name":  "Flow",
+        "symbol":  "FLOW",
+        "tvl":  11418762
+    },
+    {
+        "name":  "Merlin",
+        "symbol":  "MERL",
+        "tvl":  11395711
+    },
+    {
+        "name":  "Chainflip",
+        "symbol":  "FLIP",
+        "tvl":  11098503
+    },
+    {
+        "name":  "Immutable zkEVM",
+        "symbol":  "IMX",
+        "tvl":  10773237
+    },
+    {
+        "name":  "Bifrost Network",
+        "symbol":  "BFC",
+        "tvl":  10477482
+    },
+    {
+        "name":  "Soneium",
+        "symbol":  null,
+        "tvl":  10147831
+    },
+    {
+        "name":  "ICP",
+        "symbol":  "ICP",
+        "tvl":  9983012
+    },
+    {
+        "name":  "Reya Network",
+        "symbol":  "REYA",
+        "tvl":  9715232
+    },
+    {
+        "name":  "Waves",
+        "symbol":  "WAVES",
+        "tvl":  9265586
+    },
+    {
+        "name":  "Kava",
+        "symbol":  "KAVA",
+        "tvl":  8750877
+    },
+    {
+        "name":  "zkSync Era",
+        "symbol":  "ZK",
+        "tvl":  8500447
+    },
+    {
+        "name":  "MegaETH",
+        "symbol":  "MEGA",
+        "tvl":  7938718
+    },
+    {
+        "name":  "ZIGChain",
+        "symbol":  "ZIG",
+        "tvl":  7214326
+    },
+    {
+        "name":  "XDC",
+        "symbol":  "XDC",
+        "tvl":  6958098
+    },
+    {
+        "name":  "Ronin",
+        "symbol":  "RON",
+        "tvl":  6930303
+    },
+    {
+        "name":  "Bifrost",
+        "symbol":  "BNC",
+        "tvl":  6884886
+    },
+    {
+        "name":  "Conflux",
+        "symbol":  "CFX",
+        "tvl":  6604884
+    },
+    {
+        "name":  "Osmosis",
+        "symbol":  "OSMO",
+        "tvl":  5354995
+    },
+    {
+        "name":  "Aurora",
+        "symbol":  "AURORA",
+        "tvl":  5002804
+    },
+    {
+        "name":  "Zircuit",
+        "symbol":  "ZRC",
+        "tvl":  4767177
+    },
+    {
+        "name":  "Scroll",
+        "symbol":  "SCR",
+        "tvl":  4590194
+    },
+    {
+        "name":  "Fuel",
+        "symbol":  "FUEL",
+        "tvl":  4542111
+    },
+    {
+        "name":  "Bitkub",
+        "symbol":  "KUB",
+        "tvl":  4111849
+    },
+    {
+        "name":  "Bitcoincash",
+        "symbol":  "BCH",
+        "tvl":  4058732
+    },
+    {
+        "name":  "Ontology",
+        "symbol":  "ONT",
+        "tvl":  3875634
+    },
+    {
+        "name":  "Xphere",
+        "symbol":  "XP",
+        "tvl":  3718280
+    },
+    {
+        "name":  "0G",
+        "symbol":  "0G",
+        "tvl":  3540556
+    },
+    {
+        "name":  "BOB",
+        "symbol":  "BOB",
+        "tvl":  3533872
+    },
+    {
+        "name":  "VeChain",
+        "symbol":  "VET",
+        "tvl":  3466917
+    },
+    {
+        "name":  "Initia",
+        "symbol":  "INIT",
+        "tvl":  3297030
+    },
+    {
+        "name":  "Terra2",
+        "symbol":  "LUNA",
+        "tvl":  3207879
+    },
+    {
+        "name":  "Manta",
+        "symbol":  "MANTA",
+        "tvl":  3186268
+    },
+    {
+        "name":  "Story",
+        "symbol":  "DATA",
+        "tvl":  3151010
+    },
+    {
+        "name":  "Verus",
+        "symbol":  "VRSC",
+        "tvl":  3041421
+    },
+    {
+        "name":  "Fantom",
+        "symbol":  "FTM",
+        "tvl":  2493564
+    },
+    {
+        "name":  "Acala",
+        "symbol":  "ACA",
+        "tvl":  2492756
+    },
+    {
+        "name":  "Aleo",
+        "symbol":  "ALEO",
+        "tvl":  2492344
+    },
+    {
+        "name":  "Movement",
+        "symbol":  "MOVE",
+        "tvl":  2398520
+    },
+    {
+        "name":  "GateLayer",
+        "symbol":  "GT",
+        "tvl":  2357481
+    },
+    {
+        "name":  "Dusk",
+        "symbol":  "DUSK",
+        "tvl":  2214684
+    },
+    {
+        "name":  "Dexalot",
+        "symbol":  "ALOT",
+        "tvl":  2191016
+    },
+    {
+        "name":  "Zcash",
+        "symbol":  "ZEC",
+        "tvl":  2164460
+    },
+    {
+        "name":  "WEMIX",
+        "symbol":  "WEMIX",
+        "tvl":  2117698
+    },
+    {
+        "name":  "Telos",
+        "symbol":  "TLOS",
+        "tvl":  2070716
+    },
+    {
+        "name":  "Somnia Tokyo",
+        "symbol":  "SOMI",
+        "tvl":  2053646
+    },
+    {
+        "name":  "Metis",
+        "symbol":  "METIS",
+        "tvl":  2011704
+    },
+    {
+        "name":  "Astar",
+        "symbol":  "ASTR",
+        "tvl":  1926726
+    },
+    {
+        "name":  "Abstract",
+        "symbol":  null,
+        "tvl":  1819572
+    },
+    {
+        "name":  "Gala",
+        "symbol":  "GALA",
+        "tvl":  1678878
+    },
+    {
+        "name":  "IoTeX",
+        "symbol":  "IOTX",
+        "tvl":  1602702
+    },
+    {
+        "name":  "ApeChain",
+        "symbol":  "APE",
+        "tvl":  1483677
+    },
+    {
+        "name":  "Boba",
+        "symbol":  "BOBA",
+        "tvl":  1440087
+    },
+    {
+        "name":  "Beam",
+        "symbol":  "BEAM",
+        "tvl":  1341663
+    },
+    {
+        "name":  "Doma",
+        "symbol":  null,
+        "tvl":  1237004
+    },
+    {
+        "name":  "Mode",
+        "symbol":  "MODE",
+        "tvl":  1217967
+    },
+    {
+        "name":  "Stratis",
+        "symbol":  "STRAX",
+        "tvl":  1212000
+    },
+    {
+        "name":  "ENI",
+        "symbol":  "ENI",
+        "tvl":  1161967
+    },
+    {
+        "name":  "Fuse",
+        "symbol":  "FUSE",
+        "tvl":  1151424
+    },
+    {
+        "name":  "NEO",
+        "symbol":  "NEO",
+        "tvl":  1100051
+    },
+    {
+        "name":  "Doge",
+        "symbol":  "DOGE",
+        "tvl":  1068236
+    },
+    {
+        "name":  "IOTA",
+        "symbol":  "IOTA",
+        "tvl":  1066016
+    },
+    {
+        "name":  "CORE",
+        "symbol":  "CORE",
+        "tvl":  1042154
+    },
+    {
+        "name":  "Somnia",
+        "symbol":  "SOMI",
+        "tvl":  917532
+    },
+    {
+        "name":  "Op_Bnb",
+        "symbol":  null,
+        "tvl":  848615
+    },
+    {
+        "name":  "Hemi",
+        "symbol":  "HEMI",
+        "tvl":  777864
+    },
+    {
+        "name":  "ADI",
+        "symbol":  "ADI",
+        "tvl":  748330
+    },
+    {
+        "name":  "LUKSO",
+        "symbol":  "LYX",
+        "tvl":  741759
+    },
+    {
+        "name":  "Alephium",
+        "symbol":  "ALPH",
+        "tvl":  671581
+    },
+    {
+        "name":  "Chiliz",
+        "symbol":  "CHZ",
+        "tvl":  668615
+    },
+    {
+        "name":  "Prom",
+        "symbol":  "PROM",
+        "tvl":  649956
+    },
+    {
+        "name":  "Wanchain",
+        "symbol":  "WAN",
+        "tvl":  646516
+    },
+    {
+        "name":  "Litecoin",
+        "symbol":  "LTC",
+        "tvl":  611772
+    },
+    {
+        "name":  "Kucoin",
+        "symbol":  "KCS",
+        "tvl":  597383
+    },
+    {
+        "name":  "Obyte",
+        "symbol":  "GBYTE",
+        "tvl":  596855
+    },
+    {
+        "name":  "Ergo",
+        "symbol":  "ERG",
+        "tvl":  593311
+    },
+    {
+        "name":  "Cyber",
+        "symbol":  "CYBER",
+        "tvl":  535943
+    },
+    {
+        "name":  "Supra",
+        "symbol":  "SUPRA",
+        "tvl":  508153
+    },
+    {
+        "name":  "Peaq",
+        "symbol":  "PEAQ",
+        "tvl":  497601
+    },
+    {
+        "name":  "Map",
+        "symbol":  "MAPO",
+        "tvl":  492295
+    },
+    {
+        "name":  "Bitlayer",
+        "symbol":  "BTR",
+        "tvl":  472867
+    },
+    {
+        "name":  "Echelon Chain",
+        "symbol":  "ELON",
+        "tvl":  468723
+    },
+    {
+        "name":  "Starcoin",
+        "symbol":  "STC",
+        "tvl":  452745
+    },
+    {
+        "name":  "Terra",
+        "symbol":  "LUNC",
+        "tvl":  432612
+    },
+    {
+        "name":  "Cronos zkEVM",
+        "symbol":  "ZKCRO",
+        "tvl":  381186
+    },
+    {
+        "name":  "Igra",
+        "symbol":  "IGRA",
+        "tvl":  369741
+    },
+    {
+        "name":  "Bittensor EVM",
+        "symbol":  "TAO",
+        "tvl":  362175
+    },
+    {
+        "name":  "Sapphire",
+        "symbol":  "ROSE",
+        "tvl":  358505
+    },
+    {
+        "name":  "Mantra",
+        "symbol":  "MANTRA",
+        "tvl":  345920
+    },
+    {
+        "name":  "ZetaChain",
+        "symbol":  "ZETA",
+        "tvl":  336858
+    },
+    {
+        "name":  "Fogo",
+        "symbol":  "FOGO",
+        "tvl":  321204
+    },
+    {
+        "name":  "Krown Network",
+        "symbol":  "KROWN",
+        "tvl":  318253
+    },
+    {
+        "name":  "Nibiru",
+        "symbol":  "NIBI",
+        "tvl":  310972
+    },
+    {
+        "name":  "Wax",
+        "symbol":  "WAXP",
+        "tvl":  281686
+    },
+    {
+        "name":  "Arbitrum Nova",
+        "symbol":  null,
+        "tvl":  270107
+    },
+    {
+        "name":  "Gno.land",
+        "symbol":  null,
+        "tvl":  263915
+    },
+    {
+        "name":  "Orai",
+        "symbol":  "ORAI",
+        "tvl":  245313
+    },
+    {
+        "name":  "Inertia",
+        "symbol":  null,
+        "tvl":  236917
+    },
+    {
+        "name":  "Newton",
+        "symbol":  "AB",
+        "tvl":  236269
+    },
+    {
+        "name":  "Songbird",
+        "symbol":  "SGB",
+        "tvl":  224520
+    },
+    {
+        "name":  "IOTA EVM",
+        "symbol":  "IOTA",
+        "tvl":  221993
+    },
+    {
+        "name":  "Karura",
+        "symbol":  "KAR",
+        "tvl":  214626
+    },
+    {
+        "name":  "Theta",
+        "symbol":  "THETA",
+        "tvl":  205338
+    },
+    {
+        "name":  "Nolus",
+        "symbol":  "NLS",
+        "tvl":  189124
+    },
+    {
+        "name":  "MultiVAC",
+        "symbol":  "MTV",
+        "tvl":  181795
+    },
+    {
+        "name":  "Oasis",
+        "symbol":  "ROSE",
+        "tvl":  179799
+    },
+    {
+        "name":  "TAC",
+        "symbol":  "TAC",
+        "tvl":  173210
+    },
+    {
+        "name":  "Elastos",
+        "symbol":  "ELA",
+        "tvl":  168124
+    },
+    {
+        "name":  "Oasys",
+        "symbol":  "OAS",
+        "tvl":  160175
+    },
+    {
+        "name":  "Bittorrent",
+        "symbol":  "BTT",
+        "tvl":  160152
+    },
+    {
+        "name":  "Axiome",
+        "symbol":  "AXM",
+        "tvl":  158910
+    },
+    {
+        "name":  "EthereumPoW",
+        "symbol":  "ETHW",
+        "tvl":  156020
+    },
+    {
+        "name":  "Shape",
+        "symbol":  "SHAPE",
+        "tvl":  151817
+    },
+    {
+        "name":  "Europa",
+        "symbol":  null,
+        "tvl":  150050
+    },
+    {
+        "name":  "Dymension",
+        "symbol":  "DYM",
+        "tvl":  144285
+    },
+    {
+        "name":  "Asset Chain",
+        "symbol":  "RWA",
+        "tvl":  143906
+    },
+    {
+        "name":  "Quai",
+        "symbol":  "QUAI",
+        "tvl":  142862
+    },
+    {
+        "name":  "Taiko",
+        "symbol":  "TAIKO",
+        "tvl":  141891
+    },
+    {
+        "name":  "Chia",
+        "symbol":  "XCH",
+        "tvl":  136117
+    },
+    {
+        "name":  "XO",
+        "symbol":  null,
+        "tvl":  126546
+    },
+    {
+        "name":  "Radix",
+        "symbol":  "XRD",
+        "tvl":  125721
+    },
+    {
+        "name":  "Hibachi",
+        "symbol":  null,
+        "tvl":  123866
+    },
+    {
+        "name":  "Cabal",
+        "symbol":  null,
+        "tvl":  122579
+    },
+    {
+        "name":  "Electroneum",
+        "symbol":  "ETN",
+        "tvl":  119428
+    },
+    {
+        "name":  "Kasplex",
+        "symbol":  null,
+        "tvl":  116362
+    },
+    {
+        "name":  "Archway",
+        "symbol":  "ARCH",
+        "tvl":  114047
+    },
+    {
+        "name":  "Shido",
+        "symbol":  "SHIDO",
+        "tvl":  110877
+    },
+    {
+        "name":  "Babylon Genesis",
+        "symbol":  "BABY",
+        "tvl":  110074
+    },
+    {
+        "name":  "TomoChain",
+        "symbol":  "VIC",
+        "tvl":  101427
+    },
+    {
+        "name":  "XPLA",
+        "symbol":  "CONX",
+        "tvl":  95162
+    },
+    {
+        "name":  "Cosmos",
+        "symbol":  "ATOM",
+        "tvl":  91058
+    },
+    {
+        "name":  "Zkfair",
+        "symbol":  "ZKF",
+        "tvl":  84651
+    },
+    {
+        "name":  "Yominet",
+        "symbol":  null,
+        "tvl":  80864
+    },
+    {
+        "name":  "Venom",
+        "symbol":  "VENOM",
+        "tvl":  79505
+    },
+    {
+        "name":  "W Chain",
+        "symbol":  "WCO",
+        "tvl":  78135
+    },
+    {
+        "name":  "EthereumClassic",
+        "symbol":  "ETC",
+        "tvl":  71568
+    },
+    {
+        "name":  "QIE",
+        "symbol":  "QIE",
+        "tvl":  69657
+    },
+    {
+        "name":  "Coti",
+        "symbol":  "COTI",
+        "tvl":  66871
+    },
+    {
+        "name":  "RENEC",
+        "symbol":  "RENEC",
+        "tvl":  65543
+    },
+    {
+        "name":  "Voi Network",
+        "symbol":  "VOI",
+        "tvl":  61696
+    },
+    {
+        "name":  "Agoric",
+        "symbol":  "BLD",
+        "tvl":  56451
+    },
+    {
+        "name":  "Zilliqa",
+        "symbol":  "ZIL",
+        "tvl":  55667
+    },
+    {
+        "name":  "Pepu",
+        "symbol":  "PEPU",
+        "tvl":  54903
+    },
+    {
+        "name":  "Dash",
+        "symbol":  "DASH",
+        "tvl":  52713
+    },
+    {
+        "name":  "Ultron",
+        "symbol":  "ULX",
+        "tvl":  48975
+    },
+    {
+        "name":  "Union",
+        "symbol":  "U",
+        "tvl":  48748
+    },
+    {
+        "name":  "Rayls",
+        "symbol":  "RLS",
+        "tvl":  48304
+    },
+    {
+        "name":  "HashKey Chain",
+        "symbol":  "HSK",
+        "tvl":  46988
+    },
+    {
+        "name":  "Goat",
+        "symbol":  "GOATED",
+        "tvl":  45442
+    },
+    {
+        "name":  "LaChain Network",
+        "symbol":  "LAC",
+        "tvl":  44027
+    },
+    {
+        "name":  "Rollux",
+        "symbol":  null,
+        "tvl":  43832
+    },
+    {
+        "name":  "Civitia",
+        "symbol":  null,
+        "tvl":  42143
+    },
+    {
+        "name":  "smartBCH",
+        "symbol":  "BCH",
+        "tvl":  38238
+    },
+    {
+        "name":  "Lens",
+        "symbol":  "-",
+        "tvl":  36770
+    },
+    {
+        "name":  "Eclipse",
+        "symbol":  "ES",
+        "tvl":  36014
+    },
+    {
+        "name":  "Redbelly",
+        "symbol":  "RBNT",
+        "tvl":  35669
+    },
+    {
+        "name":  "Kadena",
+        "symbol":  "KDA",
+        "tvl":  34900
+    },
+    {
+        "name":  "Qubic",
+        "symbol":  "QUBIC",
+        "tvl":  33739
+    },
+    {
+        "name":  "Juno",
+        "symbol":  "JUNO",
+        "tvl":  33455
+    },
+    {
+        "name":  "EnergyWeb",
+        "symbol":  "EWT",
+        "tvl":  33172
+    },
+    {
+        "name":  "Chromia",
+        "symbol":  "CHR",
+        "tvl":  31199
+    },
+    {
+        "name":  "Velas",
+        "symbol":  "VLX",
+        "tvl":  30920
+    },
+    {
+        "name":  "Energi",
+        "symbol":  "NRG",
+        "tvl":  29658
+    },
+    {
+        "name":  "BESC Hyperchain",
+        "symbol":  "BESC",
+        "tvl":  29426
+    },
+    {
+        "name":  "Shibarium",
+        "symbol":  "BONE",
+        "tvl":  29004
+    },
+    {
+        "name":  "Zora",
+        "symbol":  "ZORA",
+        "tvl":  27922
+    },
+    {
+        "name":  "Dungeon",
+        "symbol":  "DGN",
+        "tvl":  26673
+    },
+    {
+        "name":  "Keeta",
+        "symbol":  "KTA",
+        "tvl":  20248
+    },
+    {
+        "name":  "Libre",
+        "symbol":  "LIBRE",
+        "tvl":  19937
+    },
+    {
+        "name":  "XRPL EVM",
+        "symbol":  "XRP",
+        "tvl":  18119
+    },
+    {
+        "name":  "VirBiCoin",
+        "symbol":  "VBC",
+        "tvl":  16347
+    },
+    {
+        "name":  "aelf",
+        "symbol":  "ELF",
+        "tvl":  16212
+    },
+    {
+        "name":  "LightLink",
+        "symbol":  "LL",
+        "tvl":  16008
+    },
+    {
+        "name":  "OpenGPU",
+        "symbol":  "OGPU",
+        "tvl":  15330
+    },
+    {
+        "name":  "Chihuahua",
+        "symbol":  "HUAHUA",
+        "tvl":  14206
+    },
+    {
+        "name":  "Matchain",
+        "symbol":  "MAT",
+        "tvl":  13866
+    },
+    {
+        "name":  "svmBNB",
+        "symbol":  null,
+        "tvl":  12597
+    },
+    {
+        "name":  "Persistence",
+        "symbol":  "XPRT",
+        "tvl":  12293
+    },
+    {
+        "name":  "zkLink",
+        "symbol":  "ZKL",
+        "tvl":  11994
+    },
+    {
+        "name":  "GANchain",
+        "symbol":  "GPU",
+        "tvl":  9881
+    },
+    {
+        "name":  "Sophon",
+        "symbol":  "SOPH",
+        "tvl":  9371
+    },
+    {
+        "name":  "Aura Network",
+        "symbol":  "AURA",
+        "tvl":  8320
+    },
+    {
+        "name":  "Pokt",
+        "symbol":  "POKT",
+        "tvl":  8103
+    },
+    {
+        "name":  "Zeniq",
+        "symbol":  "ZENIQ",
+        "tvl":  7553
+    },
+    {
+        "name":  "Q Protocol",
+        "symbol":  "QGOV",
+        "tvl":  6753
+    },
+    {
+        "name":  "GoChain",
+        "symbol":  "GO",
+        "tvl":  6420
+    },
+    {
+        "name":  "Areon Network",
+        "symbol":  "AREA",
+        "tvl":  6310
+    },
+    {
+        "name":  "VinuChain",
+        "symbol":  "VC",
+        "tvl":  4913
+    },
+    {
+        "name":  "Xai",
+        "symbol":  "XAI",
+        "tvl":  4112
+    },
+    {
+        "name":  "Kaspa",
+        "symbol":  "KAS",
+        "tvl":  3944
+    },
+    {
+        "name":  "Vara",
+        "symbol":  "VARA",
+        "tvl":  3911
+    },
+    {
+        "name":  "XION",
+        "symbol":  "XION",
+        "tvl":  3207
+    },
+    {
+        "name":  "Neo X Mainnet",
+        "symbol":  "-",
+        "tvl":  2755
+    },
+    {
+        "name":  "Eden",
+        "symbol":  null,
+        "tvl":  2662
+    },
+    {
+        "name":  "Soon Network",
+        "symbol":  "SOON",
+        "tvl":  1562
+    },
+    {
+        "name":  "CookieChain",
+        "symbol":  "COOK",
+        "tvl":  1508
+    },
+    {
+        "name":  "GGCHAIN",
+        "symbol":  "GG",
+        "tvl":  1224
+    },
+    {
+        "name":  "Swan",
+        "symbol":  "SWAN",
+        "tvl":  1190
+    },
+    {
+        "name":  "Bitgert",
+        "symbol":  "BRISE",
+        "tvl":  1167
+    },
+    {
+        "name":  "Bostrom",
+        "symbol":  "BOOT",
+        "tvl":  926
+    },
+    {
+        "name":  "OntologyEVM",
+        "symbol":  "ONT",
+        "tvl":  918
+    },
+    {
+        "name":  "EDU Chain",
+        "symbol":  "EDU",
+        "tvl":  737
+    },
+    {
+        "name":  "Bitcichain",
+        "symbol":  "BITCI",
+        "tvl":  735
+    },
+    {
+        "name":  "Etica",
+        "symbol":  "ETI",
+        "tvl":  634
+    },
+    {
+        "name":  "Althea",
+        "symbol":  "ALTHEA",
+        "tvl":  466
+    },
+    {
+        "name":  "Namada",
+        "symbol":  "NAM",
+        "tvl":  355
+    },
+    {
+        "name":  "Hydra Chain",
+        "symbol":  "HYDRA",
+        "tvl":  310
+    },
+    {
+        "name":  "Aeternity",
+        "symbol":  "AE",
+        "tvl":  304
+    },
+    {
+        "name":  "Elysium Blockchain",
+        "symbol":  "PYR",
+        "tvl":  260
+    },
+    {
+        "name":  "exSat",
+        "symbol":  null,
+        "tvl":  188
+    },
+    {
+        "name":  "Bitcoin Swap",
+        "symbol":  "BTCw",
+        "tvl":  162
+    },
+    {
+        "name":  "HeLa",
+        "symbol":  "HELA",
+        "tvl":  118
+    },
+    {
+        "name":  "Intuition",
+        "symbol":  "TRUST",
+        "tvl":  86
+    },
+    {
+        "name":  "Camp",
+        "symbol":  "CAMP",
+        "tvl":  71
+    },
+    {
+        "name":  "Vana",
+        "symbol":  "VANA",
+        "tvl":  66
+    },
+    {
+        "name":  "Endurance",
+        "symbol":  "ACE",
+        "tvl":  26
+    },
+    {
+        "name":  "Darwinia",
+        "symbol":  "RING",
+        "tvl":  24
+    },
+    {
+        "name":  "Luxa",
+        "symbol":  "LUXA",
+        "tvl":  16
+    },
+    {
+        "name":  "JOC",
+        "symbol":  "JOC",
+        "tvl":  11
+    },
+    {
+        "name":  "MTT Network",
+        "symbol":  "MTT",
+        "tvl":  3
+    },
+    {
+        "name":  "HAQQ",
+        "symbol":  "ISLM",
+        "tvl":  0
+    },
+    {
+        "name":  "Shiden",
+        "symbol":  "SDN",
+        "tvl":  0
+    }
+]

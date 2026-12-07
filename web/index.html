@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CPTrace — DeFi Chain &amp; Protocol Tracker</title>
+  <meta name="description" content="A snapshot web view of CPTrace: total value locked across every tracked chain and the largest DeFi protocols, refreshed by re-running fetch-data.ps1." />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="page-header">
+    <div class="brand">
+      <img src="icon-192.png" alt="" width="28" height="28" class="brand-icon" />
+      <span class="brand-name">CPTrace</span>
+    </div>
+    <p class="snapshot-note">Snapshot fetched <b id="fetched-at">—</b> &middot; <a href="#about" class="muted-link">about this page</a></p>
+  </header>
+
+  <main>
+    <section class="summary">
+      <h1 id="summary-sentence">Loading current TVL&hellip;</h1>
+    </section>
+
+    <section class="tiles" aria-label="Key figures">
+      <div class="tile">
+        <div class="tile-label">Total TVL</div>
+        <div class="tile-value" id="tile-total-tvl">—</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Chains tracked</div>
+        <div class="tile-value" id="tile-chains-tracked">—</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Protocols tracked</div>
+        <div class="tile-value" id="tile-protocols-tracked">—</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Top chain</div>
+        <div class="tile-value" id="tile-top-chain">—</div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>Top chains by TVL</h2>
+      <div class="panel" id="chains-chart"></div>
+    </section>
+
+    <section class="panel-section">
+      <div class="section-controls">
+        <h2>All tracked chains</h2>
+        <div class="control-group">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <line x1="10.2" y1="10.2" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input type="search" id="chains-search" placeholder="Search chains..." aria-label="Search chains" />
+          </div>
+          <button type="button" class="export-btn" id="chains-export-csv" aria-label="Export chains as CSV" title="Export the chains shown below as CSV">CSV</button>
+          <button type="button" class="export-btn" id="chains-export-json" aria-label="Export chains as JSON" title="Export the chains shown below as JSON">JSON</button>
+        </div>
+      </div>
+      <div class="panel table-wrap">
+        <div class="table-scroll">
+          <table id="chains-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-field="name" data-type="text">Chain</th>
+                <th class="sortable" data-field="symbol" data-type="text">Symbol</th>
+                <th class="num sortable" data-field="tvl" data-type="num">TVL</th>
+              </tr>
+            </thead>
+            <tbody id="chains-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <div class="section-controls">
+        <h2>Top protocols</h2>
+        <div class="control-group">
+          <select id="category-select" class="select" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+          <button type="button" class="export-btn" id="protocols-export-csv" aria-label="Export protocols as CSV" title="Export the protocols shown below as CSV">CSV</button>
+          <button type="button" class="export-btn" id="protocols-export-json" aria-label="Export protocols as JSON" title="Export the protocols shown below as JSON">JSON</button>
+        </div>
+      </div>
+      <p class="caption"><span id="protocols-total-count">—</span> protocols tracked · <span id="protocols-total-tvl">—</span> combined TVL</p>
+      <div class="panel table-wrap">
+        <div class="table-scroll">
+          <table id="protocols-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-field="name" data-type="text">Protocol</th>
+                <th class="sortable" data-field="category" data-type="text">Category</th>
+                <th class="num sortable" data-field="tvl" data-type="num">TVL</th>
+                <th class="num sortable" data-field="change1d" data-type="num">1D</th>
+                <th class="num sortable" data-field="change7d" data-type="num">7D</th>
+                <th>Chains</th>
+              </tr>
+            </thead>
+            <tbody id="protocols-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer" id="about">
+      <p>
+        CPTrace is also a Windows desktop app that polls this same DefiLlama data continuously and checks RPC
+        endpoint health live. This page is a static companion snapshot for sharing without installing anything —
+        re-run <code>fetch-data.ps1</code> (or the cron variant) and redeploy to refresh it. There's no RPC health
+        or latency column here, since there's no background process driving it from a static page.
+      </p>
+    </footer>
+  </main>
+
+  <div class="modal-overlay" id="detail-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="detail-title">—</h3>
+          <p class="modal-subtitle" id="detail-subtitle">—</p>
+        </div>
+        <button class="modal-close" id="detail-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <canvas id="detail-chart" height="220"></canvas>
+        <p class="caption" id="detail-chart-status"></p>
+        <div class="detail-extra" id="detail-extra"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

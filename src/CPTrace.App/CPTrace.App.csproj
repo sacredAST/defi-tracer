@@ -6,7 +6,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Also embed as a WPF pack resource so Window.Icon (resolved via pack URI) can find it,
+         separately from <ApplicationIcon> below which only sets the Win32 EXE/taskbar icon.
+         Remove-then-add reclassifies it from the SDK's implicit <None> glob to <Resource>. -->
+    <None Remove="Assets\app.ico" />
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\Fonts\SpaceGrotesk-Regular.ttf" />
+    <Resource Include="Assets\Fonts\SpaceGrotesk-Bold.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="H.NotifyIcon.Wpf" Version="2.3.2" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.2.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
@@ -19,6 +30,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <!-- Keep publish output a clean distributable: SkiaSharp/HarfBuzzSharp ship ~100 MB of native
+       .pdb debug symbols that otherwise land next to the exe even with DebugType=none. -->
+  <Target Name="ExcludePdbsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 
 </Project>

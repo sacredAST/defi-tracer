@@ -1,0 +1,244 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Window chrome: custom title bar caption buttons, title-bar icon buttons, and the rounded
+        menu used by the tray icon and the Export dropdowns. Everything here sits in the
+        WindowChrome caption area, so interactive elements set IsHitTestVisibleInChrome.
+    -->
+
+    <!-- Minimize / maximize: 46x40 like Windows 11, Segoe MDL2 glyph as Content. -->
+    <Style x:Key="CaptionButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource CaptionButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Opacity" Value="0.7" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CaptionCloseButtonStyle" TargetType="Button" BasedOn="{StaticResource CaptionButtonStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bg" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource CaptionCloseHoverBrush}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Opacity" Value="0.8" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Rounded square icon button for the title bar (back, theme toggle). -->
+    <Style x:Key="TitleBarIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource CaptionButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bg" Property="Opacity" Value="0.35" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Rounded popup menu. Uses the opaque sidebar surface (not CardBackgroundBrush, which is
+        translucent in the Glass pack) so menu text never sits over whatever is behind it.
+    -->
+    <Style x:Key="ModernContextMenuStyle" TargetType="ContextMenu">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="FontFamily" Value="pack://application:,,,/CPTrace.App;component/Assets/Fonts/#Space Grotesk" />
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <!-- Outer margin leaves room for the shadow inside the transparent popup. -->
+                    <Border Margin="10" Padding="6" MinWidth="248" CornerRadius="12"
+                            Background="{DynamicResource AppSidebarBackgroundBrush}"
+                            BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="4" Direction="270" Opacity="0.35" Color="#000000" />
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ModernMenuItemStyle" TargetType="MenuItem">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Bg" Background="Transparent" CornerRadius="7" Padding="10,8" Margin="0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter x:Name="IconHost" ContentSource="Icon" VerticalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource AppTextMutedBrush}" />
+                            <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0" FontSize="11"
+                                       Foreground="{DynamicResource AppTextSubtleBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource CaptionButtonHoverBrush}" />
+                            <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{DynamicResource SystemControlForegroundAccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                        <!-- Tag="Danger" for destructive items such as Quit. -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Tag" Value="Danger" />
+                                <Condition Property="IsHighlighted" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HealthDownSoftBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource HealthDownBrush}" />
+                            <Setter TargetName="IconHost" Property="TextElement.Foreground" Value="{DynamicResource HealthDownBrush}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ModernMenuSeparatorStyle" TargetType="Separator">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Margin="8,5" Background="{DynamicResource AppDividerBrush}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Non-interactive header row inside a menu (tray status card). -->
+    <Style x:Key="MenuHeaderItemStyle" TargetType="MenuItem">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <ContentPresenter ContentSource="Header" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        Content of the "Export ▾" button: Content="Export" ContentTemplate="{StaticResource ExportButtonContent}"
+        on a GhostButtonStyle button, plus ExportContextMenu + behaviors:DropDownMenu.IsEnabled.
+        (A template rather than a BasedOn style: GhostButtonStyle lives in the swappable style pack.)
+    -->
+    <DataTemplate x:Key="ExportButtonContent">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+            <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center" Margin="8,1,0,0" Opacity="0.7" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!--
+        Export dropdown shared by every exportable table. x:Shared="False" gives each button its
+        own instance (a ContextMenu can only have one owner). Items call the page's
+        ExportCommand with "Csv" or "Json".
+    -->
+    <ContextMenu x:Key="ExportContextMenu" x:Shared="False" Style="{StaticResource ModernContextMenuStyle}">
+        <MenuItem Style="{StaticResource ModernMenuItemStyle}" Command="{Binding ExportCommand}" CommandParameter="Csv"
+                  AutomationProperties.Name="Export as CSV">
+            <MenuItem.Icon>
+                <TextBlock Text="&#xE9F9;" FontFamily="Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" />
+            </MenuItem.Icon>
+            <MenuItem.Header>
+                <StackPanel>
+                    <TextBlock Text="CSV spreadsheet" FontWeight="Bold" />
+                    <TextBlock Text="Opens in Excel, Sheets, Numbers" FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" Margin="0,2,0,0" />
+                </StackPanel>
+            </MenuItem.Header>
+        </MenuItem>
+        <MenuItem Style="{StaticResource ModernMenuItemStyle}" Command="{Binding ExportCommand}" CommandParameter="Json"
+                  AutomationProperties.Name="Export as JSON">
+            <MenuItem.Icon>
+                <TextBlock Text="&#xE943;" FontFamily="Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" />
+            </MenuItem.Icon>
+            <MenuItem.Header>
+                <StackPanel>
+                    <TextBlock Text="JSON data" FontWeight="Bold" />
+                    <TextBlock Text="Typed values with export metadata" FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" Margin="0,2,0,0" />
+                </StackPanel>
+            </MenuItem.Header>
+        </MenuItem>
+        <Separator Style="{StaticResource ModernMenuSeparatorStyle}" />
+        <MenuItem Style="{StaticResource MenuHeaderItemStyle}">
+            <MenuItem.Header>
+                <TextBlock Text="Exports the rows currently shown, in their current sort order." FontSize="11" TextWrapping="Wrap" MaxWidth="230"
+                           Foreground="{DynamicResource AppTextSubtleBrush}" Margin="10,2,10,4" />
+            </MenuItem.Header>
+        </MenuItem>
+    </ContextMenu>
+
+    <!-- Glyph shown in a menu item's Icon slot. -->
+    <Style x:Key="MenuGlyphStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+</ResourceDictionary>

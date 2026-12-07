@@ -48,6 +48,9 @@ internal sealed class ProtocolDto
 
     [JsonPropertyName("url")]
     public string? Url { get; set; }
+
+    [JsonPropertyName("address")]
+    public string? Address { get; set; }
 }
 
 internal sealed class TvlHistoryPointDto

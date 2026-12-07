@@ -10,8 +10,25 @@
                 <ui:ThemeResources />
                 <ui:XamlControlsResources />
                 <ResourceDictionary Source="Themes/SemanticBrushes.xaml" />
+                <!-- Default style pack; ThemeService swaps this dictionary at runtime per Settings.Style. -->
+                <ResourceDictionary Source="Styles/CardStyle.Soft.xaml" />
+                <!-- Global thin overlay scrollbar — not swapped per style pack, see Styles/ScrollBarStyle.xaml. -->
+                <ResourceDictionary Source="Styles/ScrollBarStyle.xaml" />
+                <!-- Page typography, pills, share bars — shared by every style pack. -->
+                <ResourceDictionary Source="Styles/Components.xaml" />
+                <!-- Custom title bar, caption buttons, tray/dropdown menus. -->
+                <ResourceDictionary Source="Styles/Chrome.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <conv:ChainsJoinConverter x:Key="ChainsJoinConverter" />
+            <conv:CompactNumberConverter x:Key="CompactNumberConverter" />
+            <conv:ChangePercentConverter x:Key="ChangePercentConverter" />
+            <conv:ChangeToBrushConverter x:Key="ChangeToBrushConverter" />
+            <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+            <conv:StringEqualsConverter x:Key="StringEqualsConverter" />
+            <conv:HealthToBrushConverter x:Key="HealthToBrushConverter" />
+            <conv:IndexToRankConverter x:Key="IndexToRankConverter" />
+            <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

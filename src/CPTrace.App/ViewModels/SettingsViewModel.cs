@@ -19,21 +19,34 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public IReadOnlyList<AppTheme> Themes { get; } = Enum.GetValues<AppTheme>();
 
+    public IReadOnlyList<AppStyle> Styles { get; } = Enum.GetValues<AppStyle>();
+
     public IReadOnlyList<ProxyKind> ProxyKinds { get; } = Enum.GetValues<ProxyKind>();
 
     public IReadOnlyList<string> AccentPresets { get; } = new[]
     {
-        "#0078D4", "#E81123", "#107C10", "#FF8C00", "#5C2D91", "#00B7C3",
+        // Indigo, sky, cyan, emerald, amber, rose, violet, classic Windows blue.
+        "#6366F1", "#0EA5E9", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6", "#0078D4",
     };
+
+    [ObservableProperty]
+    private bool _closeToTray;
 
     [ObservableProperty]
     private AppTheme _theme;
 
     [ObservableProperty]
-    private string _accentColor = "#0078D4";
+    private AppStyle _style;
 
     [ObservableProperty]
+    private string _accentColor = "#6366F1";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsManualProxy))]
     private ProxyKind _selectedProxyKind;
+
+    /// <summary>Host/port/credentials only apply to manual proxy kinds, not None/System.</summary>
+    public bool IsManualProxy => SelectedProxyKind is not ProxyKind.None and not ProxyKind.System;
 
     [ObservableProperty]
     private string? _proxyHost;
@@ -78,7 +91,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         var settings = _settingsService.Settings;
         _theme = settings.Theme;
+        _style = settings.Style;
         _accentColor = settings.AccentColor;
+        _closeToTray = settings.CloseToTray;
         _selectedProxyKind = settings.Proxy.Kind;
         _proxyHost = settings.Proxy.Host;
         _proxyPort = settings.Proxy.Port;
@@ -89,6 +104,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         RefreshEndpoints();
     }
+
+    partial void OnThemeChanged(AppTheme value) => _themeService.Apply(value, AccentColor, Style);
+
+    partial void OnStyleChanged(AppStyle value) => _themeService.Apply(Theme, AccentColor, value);
 
     private void RefreshEndpoints()
     {
@@ -161,10 +180,30 @@ public sealed partial class SettingsViewModel : ObservableObject
         };
     }
 
+    /// <summary>Title bar theme toggle: applies and persists immediately (no Save needed).</summary>
+    public async Task SetThemeAndSaveAsync(AppTheme theme)
+    {
+        Theme = theme;
+        _settingsService.Settings.Theme = theme;
+        await _settingsService.PersistAsync();
+    }
+
     [RelayCommand]
     private void PreviewTheme()
     {
-        _themeService.Apply(Theme, AccentColor);
+        _themeService.Apply(Theme, AccentColor, Style);
+    }
+
+    [RelayCommand]
+    private void SelectAccent(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex))
+        {
+            return;
+        }
+
+        AccentColor = hex;
+        _themeService.Apply(Theme, AccentColor, Style);
     }
 
     [RelayCommand]
@@ -172,7 +211,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var settings = _settingsService.Settings;
         settings.Theme = Theme;
+        settings.Style = Style;
         settings.AccentColor = AccentColor;
+        settings.CloseToTray = CloseToTray;
         settings.Proxy.Kind = SelectedProxyKind;
         settings.Proxy.Host = ProxyHost;
         settings.Proxy.Port = ProxyPort;
@@ -182,7 +223,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         settings.RpcHealthRefreshSeconds = Math.Max(10, RpcHealthRefreshSeconds);
 
         await _settingsStore.SaveAsync(settings);
-        _themeService.Apply(Theme, AccentColor);
+        _themeService.Apply(Theme, AccentColor, Style);
         StatusMessage = "Settings saved.";
     }
 }

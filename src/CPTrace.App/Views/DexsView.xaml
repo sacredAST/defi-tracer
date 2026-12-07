@@ -1,0 +1,149 @@
+<UserControl x:Class="CPTrace.App.Views.DexsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:behaviors="clr-namespace:CPTrace.App.Behaviors"
+             Loaded="OnLoaded">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ChangePill">
+            <Border Style="{StaticResource PillStyle}" HorizontalAlignment="Right"
+                    Background="{Binding Converter={StaticResource ChangeToBrushConverter}, ConverterParameter=Soft}">
+                <TextBlock Text="{Binding Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource PillTextStyle}"
+                           Foreground="{Binding Converter={StaticResource ChangeToBrushConverter}}" />
+            </Border>
+        </DataTemplate>
+        <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridColumnHeaderStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="32,26,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="DEX volume" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="Spot trading volume on decentralized exchanges across every chain." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0">
+                <Grid Width="240" Margin="0,0,10,0">
+                    <TextBox Style="{StaticResource SearchBoxStyle}" AutomationProperties.Name="Search DEXs"
+                             ui:ControlHelper.PlaceholderText="Search DEX or chain..."
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Viewbox Width="14" Height="14" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="12,0,0,0">
+                        <ui:SymbolIcon Symbol="Find" Foreground="{DynamicResource SystemControlForegroundBaseMediumHighBrush}" />
+                    </Viewbox>
+                </Grid>
+                <Button Style="{DynamicResource GhostButtonStyle}" Content="Export" ContentTemplate="{StaticResource ExportButtonContent}"
+                        ContextMenu="{StaticResource ExportContextMenu}" behaviors:DropDownMenu.IsEnabled="True"
+                        AutomationProperties.Name="Export DEXs" Margin="0,0,10,0" />
+                <Button Command="{Binding RefreshCommand}" Style="{DynamicResource PrimaryButtonStyle}" AutomationProperties.Name="Refresh">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Refresh" Margin="0,0,6,0" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="24H VOLUME" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding Total24hUsd, Converter={StaticResource CompactNumberConverter}}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Style="{StaticResource KpiCaptionStyle}">
+                        <Run Text="{Binding Change1dPct, Mode=OneWay, Converter={StaticResource ChangePercentConverter}}" FontWeight="Bold"
+                             Foreground="{Binding Change1dPct, Converter={StaticResource ChangeToBrushConverter}}" />
+                        <Run Text="vs. the day before" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="7D VOLUME" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding Total7dUsd, Converter={StaticResource CompactNumberConverter}}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="Rolling seven days" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="TOP DEX · 24H" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding LeaderName}" Style="{StaticResource KpiValueStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding LeaderSharePct, StringFormat='{}{0:0.0}% of all DEX volume'}" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="6" Style="{DynamicResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="ACTIVE DEXS" Style="{StaticResource KpiLabelStyle}" />
+                    <TextBlock Text="{Binding DexCount, StringFormat='{}{0:N0}'}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="{Binding LastUpdatedAt, StringFormat='With volume in the last 24h · loaded {0:HH:mm}', TargetNullValue='Loading…'}" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{DynamicResource CardBorderStyle}" Padding="0,4,0,0">
+            <Grid>
+                <DataGrid ItemsSource="{Binding Items}" Style="{StaticResource ModernDataGridStyle}" AutomationProperties.Name="DEX volume table">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="DEX" Width="2*" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Grid Width="26" Height="26" Margin="0,0,12,0">
+                                            <Grid.Clip>
+                                                <RectangleGeometry Rect="0,0,26,26" RadiusX="7" RadiusY="7" />
+                                            </Grid.Clip>
+                                            <Rectangle Fill="{DynamicResource CardHoverBackgroundBrush}" />
+                                            <Image Source="{Binding LogoUrl}" Stretch="UniformToFill" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="24H VOLUME" Width="*" SortMemberPath="Volume24hUsd" HeaderStyle="{StaticResource RightHeader}" SortDirection="Descending"
+                                            Binding="{Binding Volume24hUsd, Converter={StaticResource CompactNumberConverter}}" ElementStyle="{StaticResource NumberCellTextStyle}" />
+                        <DataGridTextColumn Header="7D VOLUME" Width="*" SortMemberPath="Volume7dUsd" HeaderStyle="{StaticResource RightHeader}"
+                                            Binding="{Binding Volume7dUsd, Converter={StaticResource CompactNumberConverter}}" ElementStyle="{StaticResource NumberCellTextStyle}" />
+                        <DataGridTextColumn Header="30D VOLUME" Width="*" SortMemberPath="Volume30dUsd" HeaderStyle="{StaticResource RightHeader}"
+                                            Binding="{Binding Volume30dUsd, Converter={StaticResource CompactNumberConverter}}" ElementStyle="{StaticResource NumberCellTextStyle}" />
+                        <DataGridTemplateColumn Header="24H" Width="0.9*" SortMemberPath="Change1dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change1dPct}" ContentTemplate="{StaticResource ChangePill}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="7D" Width="0.9*" SortMemberPath="Change7dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change7dPct}" ContentTemplate="{StaticResource ChangePill}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="CHAINS" Width="0.6*" SortMemberPath="Chains.Count" HeaderStyle="{StaticResource RightHeader}"
+                                            Binding="{Binding Chains.Count}" ElementStyle="{StaticResource NumberCellTextStyle}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource MarketStateOverlay}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

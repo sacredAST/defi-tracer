@@ -5,11 +5,84 @@
         Keeping our own custom styles bound to these (rather than ModernWpf keys directly)
         means a future second theme pack (e.g. Material) only needs to redefine this file.
     -->
-    <SolidColorBrush x:Key="HealthOnlineBrush" Color="#2E7D32" />
-    <SolidColorBrush x:Key="HealthSlowBrush" Color="#F9A825" />
-    <SolidColorBrush x:Key="HealthDownBrush" Color="#C62828" />
-    <SolidColorBrush x:Key="HealthUnknownBrush" Color="#9E9E9E" />
+    <!--
+        Status/change palette: saturated mid-tones (emerald/amber/rose/zinc) that stay legible as
+        text on both the dark charcoal canvas and the light one, unlike the darker Material greens
+        and reds used before, which turned muddy on #121214.
+    -->
+    <SolidColorBrush x:Key="HealthOnlineBrush" Color="#16C784" />
+    <SolidColorBrush x:Key="HealthSlowBrush" Color="#F5A524" />
+    <SolidColorBrush x:Key="HealthDownBrush" Color="#F04E5E" />
+    <SolidColorBrush x:Key="HealthUnknownBrush" Color="#8B94A7" />
 
-    <SolidColorBrush x:Key="PositiveChangeBrush" Color="#2E7D32" />
-    <SolidColorBrush x:Key="NegativeChangeBrush" Color="#C62828" />
+    <SolidColorBrush x:Key="PositiveChangeBrush" Color="#16C784" />
+    <SolidColorBrush x:Key="NegativeChangeBrush" Color="#F04E5E" />
+    <SolidColorBrush x:Key="ChangeNeutralBrush" Color="#8B94A7" />
+
+    <!-- Soft fills (low-alpha tint of the matching color) for pills and icon badges. -->
+    <SolidColorBrush x:Key="HealthOnlineSoftBrush" Color="#2416C784" />
+    <SolidColorBrush x:Key="HealthSlowSoftBrush" Color="#24F5A524" />
+    <SolidColorBrush x:Key="HealthDownSoftBrush" Color="#24F04E5E" />
+    <SolidColorBrush x:Key="HealthUnknownSoftBrush" Color="#248B94A7" />
+    <SolidColorBrush x:Key="PositiveChangeSoftBrush" Color="#2416C784" />
+    <SolidColorBrush x:Key="NegativeChangeSoftBrush" Color="#24F04E5E" />
+    <SolidColorBrush x:Key="ChangeNeutralSoftBrush" Color="#1A8B94A7" />
+
+    <!--
+        CardBackgroundBrush/CardBorderBrush/CardHoverBackgroundBrush now live in each
+        Styles/CardStyle.*.xaml pack (Soft/Flat/Glass) instead of here, so switching the
+        "Style" in Settings swaps surface fill + shape together. See wiki/02-DECISIONS.md.
+    -->
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.16" />
+
+    <!-- Flat two-stop accent gradient for primary CTAs and the sidebar's active-item accent bar. -->
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{DynamicResource SystemAccentColorLight2}" Offset="0" />
+        <GradientStop Color="{DynamicResource SystemAccentColor}" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Same accent gradient running left-to-right, for share/progress bars. -->
+    <LinearGradientBrush x:Key="AccentGradientHorizontalBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="{DynamicResource SystemAccentColor}" Offset="0" />
+        <GradientStop Color="{DynamicResource SystemAccentColorLight2}" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Thin overlay scrollbar thumb (see Styles/ScrollBarStyle.xaml) — neutral gray works in both themes. -->
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#40808080" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#80808080" />
+
+    <!--
+        Main content canvas background (set on NavigationView.Background in MainWindow.xaml).
+        ModernWpf's own Dark-theme page background resolves to pure black (#000000), which reads
+        as harsh/not "web design" — real dark-mode web apps (GitHub, Linear, Vercel) use a dark
+        charcoal gray instead. This default is overwritten at runtime by ThemeService.Apply per
+        the resolved Light/Dark theme so it stays correct across theme changes.
+    -->
+    <SolidColorBrush x:Key="AppCanvasBackgroundBrush" Color="#121214" />
+
+    <!--
+        Sidebar pane + titlebar background (set on NavigationView.PaneBackground and
+        ui:TitleBar.Background/InactiveBackground). Kept as an explicit brush we control
+        directly (rather than ModernWpf's own NavigationViewDefaultPaneBackground key) because
+        that key's resolved color diverged from the titlebar once NavigationView.Background
+        was set to a custom brush — binding both to the same explicit resource guarantees they
+        stay pixel-identical regardless of ModernWpf's internals. Slightly lighter than the main
+        canvas so the nav reads as its own recessed surface. Overwritten at runtime by
+        ThemeService.Apply per the resolved Light/Dark theme.
+    -->
+    <SolidColorBrush x:Key="AppSidebarBackgroundBrush" Color="#0E121A" />
+
+    <!-- Defaults for the rest of the surface palette; ThemeService.ApplyPalette overwrites all of these per theme. -->
+    <SolidColorBrush x:Key="AppDividerBrush" Color="#1B2130" />
+    <SolidColorBrush x:Key="AppTextMutedBrush" Color="#8B94A7" />
+    <SolidColorBrush x:Key="AppTextSubtleBrush" Color="#5F687A" />
+    <SolidColorBrush x:Key="CaptionButtonHoverBrush" Color="#1F2533" />
+    <SolidColorBrush x:Key="CardInsetBackgroundBrush" Color="#0E131C" />
+    <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="#E5484D" />
+
+    <!-- Brand mark gradient (sidebar logo tile, tray menu header). Follows the accent. -->
+    <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{DynamicResource SystemAccentColorLight2}" Offset="0" />
+        <GradientStop Color="{DynamicResource SystemAccentColorDark1}" Offset="1" />
+    </LinearGradientBrush>
 </ResourceDictionary>

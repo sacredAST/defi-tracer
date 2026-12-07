@@ -56,6 +56,7 @@ public sealed class DefiLlamaClient : ITvlDataProvider
                 Change7dPct = d.Change7d,
                 LogoUrl = d.Logo,
                 Url = d.Url,
+                ContractAddress = d.Address,
             })
             .OrderByDescending(p => p.TvlUsd)
             .ToList();

@@ -4,7 +4,12 @@ public enum ProxyKind
 {
     None,
     Http,
+    Https,
+    Socks4,
     Socks5,
+
+    /// <summary>Use the OS-configured default proxy (Windows proxy settings / env vars) instead of a manual host:port.</summary>
+    System,
 }
 
 public sealed class ProxySettings
@@ -15,5 +20,13 @@ public sealed class ProxySettings
     public string? Username { get; set; }
     public string? Password { get; set; }
 
-    public bool IsEnabled => Kind != ProxyKind.None && !string.IsNullOrWhiteSpace(Host);
+    /// <summary>Manual proxy kinds need a host; <see cref="ProxyKind.System"/> doesn't (it defers to the OS).</summary>
+    public bool IsEnabled => Kind switch
+    {
+        ProxyKind.None => false,
+        ProxyKind.System => true,
+        _ => !string.IsNullOrWhiteSpace(Host),
+    };
+
+    public bool RequiresManualHost => Kind is not ProxyKind.None and not ProxyKind.System;
 }

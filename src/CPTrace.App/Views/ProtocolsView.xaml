@@ -2,40 +2,246 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:behaviors="clr-namespace:CPTrace.App.Behaviors"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d">
-    <Grid>
+    <UserControl.Resources>
+        <Style x:Key="RightHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridColumnHeaderStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
+
+        <!-- Tinted "▲ +3.30%" pill, used for both the 1D and 7D columns. -->
+        <DataTemplate x:Key="ChangePillTemplate">
+            <Border Style="{StaticResource PillStyle}" Background="{Binding Converter={StaticResource ChangeToBrushConverter}, ConverterParameter=Soft}">
+                <TextBlock Text="{Binding Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource PillTextStyle}"
+                           Foreground="{Binding Converter={StaticResource ChangeToBrushConverter}}" />
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!--
+        Unlike the Dashboard, this page doesn't scroll as a whole: the protocol list (9,000+ rows)
+        fills the remaining height so it keeps its own virtualized scrolling.
+    -->
+    <Grid Margin="32,26,32,24">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Protocols" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
-
-        <Grid Grid.Row="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <TextBox Grid.Row="0"
-                     ui:ControlHelper.PlaceholderText="Search by name or category..."
-                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,0,0,12" MaxWidth="360" HorizontalAlignment="Left" />
-
-            <DataGrid Grid.Row="1" ItemsSource="{Binding Protocols}" AutoGenerateColumns="False"
-                      IsReadOnly="True" CanUserAddRows="False" GridLinesVisibility="None"
-                      HeadersVisibility="Column">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="200" />
-                    <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="140" />
-                    <DataGridTextColumn Header="TVL (USD)" Binding="{Binding TvlUsd, StringFormat='{}{0:N0}'}" Width="150" />
-                    <DataGridTextColumn Header="1d %" Binding="{Binding Change1dPct, StringFormat='{}{0:N2}'}" Width="90" />
-                    <DataGridTextColumn Header="7d %" Binding="{Binding Change7dPct, StringFormat='{}{0:N2}'}" Width="90" />
-                    <DataGridTextColumn Header="Chains" Binding="{Binding Chains, Converter={StaticResource ChainsJoinConverter}}" Width="*" />
-                </DataGrid.Columns>
-            </DataGrid>
+        <!-- Header -->
+        <Grid Margin="0,0,0,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Protocols" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}">
+                    <Run Text="{Binding ProtocolCount, Mode=OneWay, StringFormat='{}{0:N0}'}" />
+                    <Run Text="protocols ·" />
+                    <Run Text="{Binding TotalTvlUsd, Mode=OneWay, Converter={StaticResource CompactNumberConverter}}" />
+                    <Run Text="combined TVL in the current view" />
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0">
+                <Grid Width="240" Margin="0,0,10,0">
+                    <TextBox Style="{StaticResource SearchBoxStyle}"
+                             ui:ControlHelper.PlaceholderText="Search name or category..."
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Viewbox Width="14" Height="14" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="12,0,0,0">
+                        <ui:SymbolIcon Symbol="Find" Foreground="{DynamicResource SystemControlForegroundBaseMediumHighBrush}" />
+                    </Viewbox>
+                </Grid>
+                <ComboBox Width="190" Margin="0,0,10,0" VerticalAlignment="Center"
+                          ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                          AutomationProperties.Name="Category filter" />
+                <Button Style="{DynamicResource GhostButtonStyle}" Content="Export" ContentTemplate="{StaticResource ExportButtonContent}" ToolTip="Download the rows shown as CSV or JSON" ContextMenu="{StaticResource ExportContextMenu}"
+                        behaviors:DropDownMenu.IsEnabled="True" AutomationProperties.Name="Export protocols" />
+            </StackPanel>
         </Grid>
+
+        <!-- KPI row -->
+        <Grid Grid.Row="1" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <Viewbox Width="15" Height="15">
+                                <ui:SymbolIcon Symbol="List" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="PROTOCOLS" Style="{StaticResource KpiLabelStyle}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ProtocolCount, StringFormat='{}{0:N0}'}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="{Binding SelectedCategory}" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource AccentSoftBrush}">
+                            <Viewbox Width="15" Height="15">
+                                <ui:SymbolIcon Symbol="Calculator" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="COMBINED TVL" Style="{StaticResource KpiLabelStyle}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding TotalTvlUsd, Converter={StaticResource CompactNumberConverter}}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Text="Sum of the protocols in view" Style="{StaticResource KpiCaptionStyle}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource PositiveChangeSoftBrush}">
+                            <Viewbox Width="15" Height="15">
+                                <ui:SymbolIcon Symbol="Up" Foreground="{DynamicResource PositiveChangeBrush}" />
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="TOP GAINER · 24H" Style="{StaticResource KpiLabelStyle}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding TopGainer.Name, TargetNullValue='—', FallbackValue='—'}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Style="{StaticResource KpiCaptionStyle}">
+                        <Run Text="{Binding TopGainer.Change1dPct, Mode=OneWay, Converter={StaticResource ChangePercentConverter}}"
+                             Foreground="{DynamicResource PositiveChangeBrush}" FontWeight="Bold" />
+                        <Run Text="· TVL over $10M" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="6" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource KpiIconBadgeStyle}" Background="{DynamicResource NegativeChangeSoftBrush}">
+                            <Viewbox Width="15" Height="15">
+                                <ui:SymbolIcon Symbol="Download" Foreground="{DynamicResource NegativeChangeBrush}" />
+                            </Viewbox>
+                        </Border>
+                        <TextBlock Text="TOP LOSER · 24H" Style="{StaticResource KpiLabelStyle}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding TopLoser.Name, TargetNullValue='—', FallbackValue='—'}" Style="{StaticResource KpiValueStyle}" />
+                    <TextBlock Style="{StaticResource KpiCaptionStyle}">
+                        <Run Text="{Binding TopLoser.Change1dPct, Mode=OneWay, Converter={StaticResource ChangePercentConverter}}"
+                             Foreground="{DynamicResource NegativeChangeBrush}" FontWeight="Bold" />
+                        <Run Text="· TVL over $10M" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Protocols table -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="0,4,0,0">
+            <Grid>
+                <TextBlock Text="Loading protocols…" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6"
+                           Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <!-- AlternationCount larger than any realistic list, so AlternationIndex is each row's
+                     position in the current sorted/filtered view (the "#" column). -->
+                <DataGrid ItemsSource="{Binding Protocols}" Style="{StaticResource ModernDataGridStyle}" AlternationCount="1000000"
+                          AutomationProperties.Name="Protocols table">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRowStyle}">
+                            <EventSetter Event="MouseDoubleClick" Handler="ProtocolRow_DoubleClick" />
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="52" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource StarButtonStyle}"
+                                            Command="{Binding DataContext.ToggleWatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="#" Width="60" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{StaticResource RankTextStyle}"
+                                               Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=DataGridRow}, Converter={StaticResource IndexToRankConverter}}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="PROTOCOL" Width="2.2*" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <!-- Rounded logo tile. An <Image> with a rounded clip, not an ImageBrush
+                                             fill: an ImageBrush bound to a URL never repaints once the
+                                             remote image finishes downloading, so it stays blank. -->
+                                        <Grid Width="28" Height="28" Margin="0,0,12,0">
+                                            <Grid.Clip>
+                                                <RectangleGeometry Rect="0,0,28,28" RadiusX="8" RadiusY="8" />
+                                            </Grid.Clip>
+                                            <Rectangle Fill="{DynamicResource CardHoverBackgroundBrush}" />
+                                            <Image Source="{Binding LogoUrl}" Stretch="UniformToFill" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="CATEGORY" Width="1.2*" SortMemberPath="Category">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource PillStyle}" Background="{DynamicResource CardHoverBackgroundBrush}" HorizontalAlignment="Left"
+                                            Visibility="{Binding Category, Converter={StaticResource NullToVisibilityConverter}}">
+                                        <TextBlock Text="{Binding Category}" FontSize="12" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="TVL" Width="*" SortMemberPath="TvlUsd" HeaderStyle="{StaticResource RightHeader}"
+                                            Binding="{Binding TvlUsd, Converter={StaticResource CompactNumberConverter}}"
+                                            ElementStyle="{StaticResource NumberCellTextStyle}" />
+                        <DataGridTemplateColumn Header="24H" Width="*" SortMemberPath="Change1dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change1dPct}" ContentTemplate="{StaticResource ChangePillTemplate}" HorizontalAlignment="Right" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="7D" Width="*" SortMemberPath="Change7dPct" HeaderStyle="{StaticResource RightHeader}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter Content="{Binding Change7dPct}" ContentTemplate="{StaticResource ChangePillTemplate}" HorizontalAlignment="Right" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="CHAINS" Width="1.6*" SortMemberPath="Chains.Count">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Chains, Converter={StaticResource ChainsJoinConverter}}" Margin="16,0,0,0"
+                                               Foreground="{DynamicResource AppTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="110" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Details" Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Right" Padding="12,5"
+                                            Command="{Binding DataContext.ViewDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

@@ -2,44 +2,358 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
         xmlns:vm="clr-namespace:CPTrace.App.ViewModels"
         xmlns:views="clr-namespace:CPTrace.App.Views"
-        ui:WindowHelper.UseModernWindowStyle="True"
-        Title="CPTrace — DeFi Chain &amp; Protocol Tracker"
-        Height="760" Width="1240" MinHeight="520" MinWidth="860">
+        Icon="Assets/app.ico"
+        FontFamily="./Assets/Fonts/#Space Grotesk, Segoe UI Variable Text, Segoe UI"
+        Background="{DynamicResource AppCanvasBackgroundBrush}"
+        Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}"
+        Title="CPTrace"
+        Height="900" Width="1480" MinHeight="640" MinWidth="1100">
+    <!--
+        Custom chrome: the client area extends over the whole window and draws its own title bar
+        (back button, breadcrumb, sync status, theme toggle, caption buttons). CaptionHeight makes
+        the top 48px draggable; interactive elements there opt out via IsHitTestVisibleInChrome.
+        GlassFrameThickness 0,0,0,1 keeps the DWM shadow and Windows 11 rounded corners.
+    -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="48" ResizeBorderThickness="6" CornerRadius="0"
+                      GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
     <Window.Resources>
-        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
-            <views:DashboardView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:ProtocolsViewModel}">
-            <views:ProtocolsView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
-            <views:SettingsView />
-        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProtocolsViewModel}"><views:ProtocolsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompareViewModel}"><views:CompareView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AlertsViewModel}"><views:AlertsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StablecoinsViewModel}"><views:StablecoinsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:YieldsViewModel}"><views:YieldsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DexsViewModel}"><views:DexsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ChainDetailViewModel}"><views:ChainDetailView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProtocolDetailViewModel}"><views:ProtocolDetailView /></DataTemplate>
+
+        <!-- Sidebar entry: glyph + label, accent bar and tint when selected. -->
+        <Style x:Key="SidebarItemStyle" TargetType="Button">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+            <!-- FocusVisualStyle is shown only for keyboard navigation, never after a mouse click. -->
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Border CornerRadius="9" BorderThickness="1.5" BorderBrush="{DynamicResource SystemControlForegroundAccentBrush}" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Bg" Background="Transparent" CornerRadius="9" />
+                            <Border x:Name="Bar" Width="3" Height="18" HorizontalAlignment="Left" CornerRadius="2"
+                                    Background="{DynamicResource SystemControlForegroundAccentBrush}" Visibility="Collapsed" />
+                            <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="Glyph" Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                           VerticalAlignment="Center" Margin="0,0,14,0" />
+                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource CardHoverBackgroundBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+                                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource SystemControlForegroundAccentBrush}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
-    <ui:NavigationView x:Name="NavView"
-                        IsSettingsVisible="False"
-                        IsBackButtonVisible="Collapsed"
-                        SelectionChanged="NavView_SelectionChanged"
-                        PaneTitle="CPTrace">
-        <ui:NavigationView.MenuItems>
-            <ui:NavigationViewItem Content="Dashboard" Tag="Dashboard" IsSelected="True">
-                <ui:NavigationViewItem.Icon>
-                    <ui:SymbolIcon Symbol="ViewAll" />
-                </ui:NavigationViewItem.Icon>
-            </ui:NavigationViewItem>
-            <ui:NavigationViewItem Content="Protocols" Tag="Protocols">
-                <ui:NavigationViewItem.Icon>
-                    <ui:SymbolIcon Symbol="List" />
-                </ui:NavigationViewItem.Icon>
-            </ui:NavigationViewItem>
-            <ui:NavigationViewItem Content="Settings" Tag="Settings">
-                <ui:NavigationViewItem.Icon>
-                    <ui:SymbolIcon Symbol="Setting" />
-                </ui:NavigationViewItem.Icon>
-            </ui:NavigationViewItem>
-        </ui:NavigationView.MenuItems>
-        <ContentControl Content="{Binding CurrentView}" Margin="20" />
-    </ui:NavigationView>
+
+    <Grid x:Name="RootGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ───────────── Sidebar ───────────── -->
+        <Border Background="{DynamicResource AppSidebarBackgroundBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- Brand (sits in the caption area, so it's also a drag handle) -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,14,0,22">
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource BrandGradientBrush}">
+                        <Image Source="Assets/app.ico" Width="24" Height="24" />
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="CPTrace" FontSize="16" FontWeight="Bold" />
+                        <TextBlock Text="DeFi chain monitor" FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Live sync footer -->
+                <Border DockPanel.Dock="Bottom" Margin="14,0,14,16" Padding="14,12" CornerRadius="12"
+                        Background="{DynamicResource CardInsetBackgroundBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Style="{StaticResource LiveDotStyle}" Margin="0,0,8,0" />
+                            <TextBlock Text="Live · DefiLlama" FontSize="12" FontWeight="Bold" />
+                        </StackPanel>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" Margin="16,4,0,0"
+                                   Text="{Binding Dashboard.LastUpdatedAt, StringFormat='Synced {0:HH:mm:ss}', TargetNullValue='Connecting…'}" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" Margin="16,2,0,0"
+                                   Text="{Binding Dashboard.TotalTvlUsd, Converter={StaticResource CompactNumberConverter}, StringFormat='{}{0} total TVL'}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Navigation sections -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding NavSections}" Margin="12,0,12,12" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,14">
+                                    <TextBlock Text="{Binding Title}" FontSize="10" FontWeight="Bold" Margin="14,0,0,6"
+                                               Foreground="{DynamicResource AppTextSubtleBrush}" />
+                                    <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource SidebarItemStyle}"
+                                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding Tag}"
+                                                        AutomationProperties.Name="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ───────────── Main column ───────────── -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Aurora glow behind title bar + page (spans both rows). -->
+            <Border Grid.RowSpan="2" Background="{DynamicResource SystemControlBackgroundAccentBrush}" Opacity="0.16" IsHitTestVisible="False">
+                <Border.OpacityMask>
+                    <RadialGradientBrush Center="0.85,0" GradientOrigin="0.85,0" RadiusX="0.6" RadiusY="0.5">
+                        <GradientStop Color="#FF000000" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </RadialGradientBrush>
+                </Border.OpacityMask>
+            </Border>
+
+            <!-- Title bar -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Style="{StaticResource TitleBarIconButtonStyle}" Content="&#xE72B;" Margin="16,0,4,0"
+                        Command="{Binding GoBackCommand}" ToolTip="Back" AutomationProperties.Name="Back" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <TextBlock Text="{Binding SectionTitle}" FontSize="13" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CanGoBack}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding DetailTitle, Converter={StaticResource NullToVisibilityConverter}}">
+                        <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="9" Margin="10,1,10,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AppTextSubtleBrush}" />
+                        <TextBlock Text="{Binding DetailTitle}" FontSize="13" FontWeight="Bold" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Sync status chip -->
+                <Border Grid.Column="2" CornerRadius="13" Padding="12,5" Margin="0,0,8,0" VerticalAlignment="Center"
+                        Background="{DynamicResource CardInsetBackgroundBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource HealthOnlineBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" VerticalAlignment="Center"
+                                   Text="{Binding Dashboard.LastUpdatedAt, StringFormat='Updated {0:HH:mm}', TargetNullValue='Connecting…'}" />
+                    </StackPanel>
+                </Border>
+
+                <Button Grid.Column="3" Style="{StaticResource TitleBarIconButtonStyle}" Content="{Binding ThemeToggleGlyph}" Margin="0,0,10,0"
+                        Command="{Binding ToggleThemeCommand}" ToolTip="Switch light / dark" AutomationProperties.Name="Toggle theme" />
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Style="{StaticResource CaptionButtonStyle}" Content="&#xE921;" Click="Minimize_Click" AutomationProperties.Name="Minimize" />
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButtonStyle}" Content="&#xE922;" Click="Maximize_Click" AutomationProperties.Name="Maximize" />
+                    <Button Style="{StaticResource CaptionCloseButtonStyle}" Content="&#xE8BB;" Click="Close_Click" AutomationProperties.Name="Close" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Page. No margin: pages pad themselves so their scrollbars sit on the window edge. -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentView}" Focusable="False" />
+
+            <!-- Toast -->
+            <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,24" Padding="16,14" MinWidth="340" MaxWidth="440"
+                    CornerRadius="12" Background="{DynamicResource AppSidebarBackgroundBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1"
+                    DataContext="{Binding Toast}" Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.3" Color="#000000" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="32" Height="32" CornerRadius="9" Margin="0,0,12,0" VerticalAlignment="Top">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource HealthOnlineSoftBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Error">
+                                        <Setter Property="Background" Value="{DynamicResource HealthDownSoftBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Info">
+                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="&#xE73E;" />
+                                    <Setter Property="Foreground" Value="{DynamicResource HealthOnlineBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Error">
+                                            <Setter Property="Text" Value="&#xE783;" />
+                                            <Setter Property="Foreground" Value="{DynamicResource HealthDownBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Info">
+                                            <Setter Property="Text" Value="&#xE946;" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundAccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Title}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding Message}" FontSize="12" Foreground="{DynamicResource AppTextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding HasFile, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Button Content="Open file" Style="{DynamicResource PrimaryButtonStyle}" Padding="12,5" FontSize="12" Margin="0,0,8,0"
+                                    Command="{Binding OpenFileCommand}" />
+                            <Button Content="Show in folder" Style="{DynamicResource GhostButtonStyle}" Padding="12,5" FontSize="12"
+                                    Command="{Binding ShowInFolderCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource TitleBarIconButtonStyle}" Width="26" Height="26" FontSize="10" Content="&#xE711;"
+                            VerticalAlignment="Top" Margin="8,0,0,0" Command="{Binding DismissCommand}" AutomationProperties.Name="Dismiss" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ───────────── Tray icon ───────────── -->
+        <!-- Note: TaskbarIcon.Visibility controls the tray icon itself — leave it Visible. -->
+        <tb:TaskbarIcon x:Name="TrayIcon" Grid.ColumnSpan="2" Width="0" Height="0"
+                        IconSource="pack://application:,,,/CPTrace.App;component/Assets/app.ico"
+                        ToolTipText="CPTrace — DeFi chain monitor"
+                        NoLeftClickDelay="True"
+                        LeftClickCommand="{Binding ShowWindowCommand}"
+                        DoubleClickCommand="{Binding ShowWindowCommand}">
+            <tb:TaskbarIcon.ContextMenu>
+                <ContextMenu Style="{StaticResource ModernContextMenuStyle}">
+                    <!-- Status card -->
+                    <MenuItem Style="{StaticResource MenuHeaderItemStyle}">
+                        <MenuItem.Header>
+                            <Border CornerRadius="9" Padding="12" Margin="0,0,0,4" Background="{DynamicResource CardInsetBackgroundBrush}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource BrandGradientBrush}">
+                                            <Image Source="pack://application:,,,/CPTrace.App;component/Assets/app.ico" Width="20" Height="20" />
+                                        </Border>
+                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="CPTrace" FontWeight="Bold" FontSize="13" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="6" Height="6" Fill="{DynamicResource HealthOnlineBrush}" Margin="0,1,6,0" VerticalAlignment="Center" />
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}"
+                                                           Text="{Binding Dashboard.LastUpdatedAt, StringFormat='Live · synced {0:HH:mm}', TargetNullValue='Connecting…'}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Dashboard.TotalTvlUsd, Converter={StaticResource CompactNumberConverter}}" FontSize="22" FontWeight="Bold"
+                                               Margin="0,12,0,0" Typography.NumeralAlignment="Tabular" />
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}">
+                                        <Run Text="total value locked ·" />
+                                        <Run Text="{Binding Dashboard.ChainsTrackedCount, Mode=OneWay}" />
+                                        <Run Text="chains" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </MenuItem.Header>
+                    </MenuItem>
+
+                    <MenuItem Header="Open CPTrace" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding ShowWindowCommand}" FontWeight="Bold"
+                              InputGestureText="Click icon">
+                        <MenuItem.Icon><TextBlock Text="&#xE8A7;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator Style="{StaticResource ModernMenuSeparatorStyle}" />
+                    <MenuItem Header="Dashboard" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding OpenPageCommand}" CommandParameter="Dashboard">
+                        <MenuItem.Icon><TextBlock Text="&#xE80F;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Protocols" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding OpenPageCommand}" CommandParameter="Protocols">
+                        <MenuItem.Icon><TextBlock Text="&#xE8FD;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Compare" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding OpenPageCommand}" CommandParameter="Compare">
+                        <MenuItem.Icon><TextBlock Text="&#xE9D2;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Alerts" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding OpenPageCommand}" CommandParameter="Alerts">
+                        <MenuItem.Icon><TextBlock Text="&#xEA8F;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator Style="{StaticResource ModernMenuSeparatorStyle}" />
+                    <MenuItem Header="Refresh data now" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding Dashboard.RefreshCommand}">
+                        <MenuItem.Icon><TextBlock Text="&#xE72C;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Settings" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding OpenPageCommand}" CommandParameter="Settings">
+                        <MenuItem.Icon><TextBlock Text="&#xE713;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator Style="{StaticResource ModernMenuSeparatorStyle}" />
+                    <MenuItem Header="Quit CPTrace" Style="{StaticResource ModernMenuItemStyle}" Command="{Binding QuitCommand}" Tag="Danger">
+                        <MenuItem.Icon><TextBlock Text="&#xE7E8;" Style="{StaticResource MenuGlyphStyle}" /></MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </tb:TaskbarIcon.ContextMenu>
+        </tb:TaskbarIcon>
+    </Grid>
 </Window>
