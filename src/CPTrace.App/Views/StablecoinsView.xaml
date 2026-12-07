@@ -95,7 +95,7 @@
                 <StackPanel>
                     <TextBlock Text="TRACKED" Style="{StaticResource KpiLabelStyle}" />
                     <TextBlock Text="{Binding CoinCount, StringFormat='{}{0:N0}'}" Style="{StaticResource KpiValueStyle}" />
-                    <TextBlock Text="{Binding LastUpdatedAt, StringFormat='Loaded {0:HH:mm:ss}', TargetNullValue='Loading…'}" Style="{StaticResource KpiCaptionStyle}" />
+                    <TextBlock Text="{Binding LastUpdatedAt, StringFormat='Updated {0:HH:mm:ss}', TargetNullValue='Loading…'}" Style="{StaticResource KpiCaptionStyle}" />
                 </StackPanel>
             </Border>
         </Grid>

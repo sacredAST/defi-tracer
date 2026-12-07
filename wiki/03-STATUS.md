@@ -8,7 +8,8 @@ _Last updated: 2026-12-06 (round 6 — custom title bar, close-to-tray + tray me
 - **Close → tray** verified (process keeps running, window hidden); **second launch** brings the hidden window back and exits (verified). **Tray menu** verified via the Debug-only `CPTRACE_DEBUG_TRAY_MENU=1` hook (the shell's tray area itself wasn't driven).
 - **Compare**: up to 5 chains/protocols, % change or USD, 30D/90D/1Y/All, watchlist quick-add. Values cross-checked against DefiLlama directly (ETH/SOL 1Y ≈ -51%).
 - **Alerts**: created via UI ("Aave V3 TVL ≤ $100B"), fired immediately against live data, shown as triggered with the live value and in history. Windows notification sent through the tray icon (not visually confirmed — session was locked).
-- **Stablecoins / Yields / DEX volume** pages load live data (476 coins, 2,283 pools ≥ $1M, 1,012 DEXs) with KPIs, search, filters, sortable tables, export.
+- **Stablecoins / Yields / DEX volume** pages load live data (476 coins, 2,283 pools ≥ $1M, 1,012 DEXs) with KPIs, search, filters, sortable tables, export. After the first visit each page re-fetches silently in the background every 15 or 30 min (Settings → Refresh intervals → Markets refresh, `AppSettings.MarketsRefreshMinutes`, default 15); a failed background fetch keeps the current rows and waits a full interval. Pages never opened are never fetched.
+- **Single instance**: a second launch signals the running copy (even mid-startup or hidden in the tray) to come forward, then exits.
 - **Export v2**: one Export ▾ menu per table (verified rendering); dialog opens titled "Export chains" (verified). File content covered by unit tests (BOM, CRLF, headers, rounding, JSON envelope); the modern Save dialog's filename box isn't reachable via UI Automation, so a written file wasn't produced end-to-end in-session.
 - Tests: 91/91 passing.
 

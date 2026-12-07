@@ -32,6 +32,18 @@ public sealed class AppSettings
     public List<RpcEndpoint> RpcEndpoints { get; set; } = new();
     public int TvlRefreshSeconds { get; set; } = 300;
     public int RpcHealthRefreshSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// How often the Stablecoins / Yields / DEX volume pages re-fetch in the background once
+    /// opened. Only <see cref="MarketsRefreshOptions"/> are offered; anything else is normalized.
+    /// </summary>
+    public int MarketsRefreshMinutes { get; set; } = 15;
+
+    public static IReadOnlyList<int> MarketsRefreshOptions { get; } = new[] { 15, 30 };
+
+    /// <summary>Snaps a stored value to the nearest offered option (hand-edited or older settings files).</summary>
+    public static int NormalizeMarketsRefreshMinutes(int minutes) =>
+        MarketsRefreshOptions.OrderBy(o => Math.Abs(o - minutes)).First();
     public List<WatchItem> Watchlist { get; set; } = new();
     public List<AlertRule> AlertRules { get; set; } = new();
 }

@@ -140,17 +140,30 @@
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Refresh intervals" Style="{StaticResource CardTitleStyle}" />
-                            <TextBlock Text="How often CPTrace pulls fresh TVL data" Style="{StaticResource CardCaptionStyle}" />
+                            <TextBlock Text="How often CPTrace pulls fresh data in the background" Style="{StaticResource CardCaptionStyle}" />
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="TVL refresh (seconds)" Width="240" VerticalAlignment="Center" />
                         <TextBox Text="{Binding TvlRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="RPC health refresh (seconds)" Width="240" VerticalAlignment="Center" />
                         <TextBox Text="{Binding RpcHealthRefreshSeconds, UpdateSourceTrigger=PropertyChanged}" Width="100" />
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Markets refresh" Width="240" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding MarketsRefreshOptions}" SelectedItem="{Binding MarketsRefreshMinutes}" Width="130"
+                                  AutomationProperties.Name="Markets refresh interval">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding StringFormat='Every {0} min'}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock Margin="240,6,0,0" Style="{StaticResource CardCaptionStyle}" TextWrapping="Wrap"
+                               Text="Stablecoins, Yields and DEX volume update in the background after you first open each page." />
                 </StackPanel>
             </Border>
 

@@ -1,11 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Windows.Data;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CPTrace.App.Services;
 using CPTrace.Core.Abstractions;
 using CPTrace.Core.Export;
 using CPTrace.Core.Models;
+using CPTrace.Data.Persistence;
 
 namespace CPTrace.App.ViewModels;
 
@@ -33,18 +35,30 @@ public sealed class MarketsViewModel
 }
 
 /// <summary>
-/// Shared plumbing for a Markets table: fetched on first visit (these payloads aren't polled),
-/// filtered client-side, refreshed on demand, exported in on-screen order.
+/// Shared plumbing for a Markets table: fetched on first visit, then re-fetched quietly in the
+/// background every <see cref="AppSettings.MarketsRefreshMinutes"/> (pages never opened are never
+/// fetched — Yields alone is ~10 MB), filtered client-side, refreshed on demand, exported in
+/// on-screen order.
 /// </summary>
 public abstract partial class MarketPageViewModel<TRow> : ObservableObject, ILazyPage
 {
     private readonly ExportService _exportService;
+    private readonly SettingsService _settingsService;
+    private readonly DispatcherTimer _autoRefreshTimer;
     private IReadOnlyList<TRow> _all = Array.Empty<TRow>();
     private bool _loadStarted;
+    private bool _isFetching;
+    private DateTimeOffset _lastAttemptAt;
 
-    protected MarketPageViewModel(ExportService exportService)
+    protected MarketPageViewModel(ExportService exportService, SettingsService settingsService)
     {
         _exportService = exportService;
+        _settingsService = settingsService;
+
+        // Check once a minute rather than arming a timer per interval, so a new interval chosen
+        // in Settings takes effect without any wiring between the two.
+        _autoRefreshTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
+        _autoRefreshTimer.Tick += async (_, _) => await AutoRefreshIfDueAsync();
     }
 
     public ObservableCollection<TRow> Items { get; } = new();
@@ -92,22 +106,20 @@ public abstract partial class MarketPageViewModel<TRow> : ObservableObject, ILaz
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        if (IsLoading)
+        if (_isFetching)
         {
             return;
         }
 
         _loadStarted = true;
+        _autoRefreshTimer.Start();
         IsLoading = true;
         ErrorMessage = null;
         try
         {
-            _all = await FetchAsync();
-            LastUpdatedAt = DateTimeOffset.Now;
-            UpdateSummary(_all);
-            ApplyFilter();
+            await FetchAndApplyAsync();
         }
-        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        catch (Exception ex) when (IsFetchFailure(ex))
         {
             ErrorMessage = $"Couldn't load {DisplayName} from DefiLlama. Check your connection or proxy, then Refresh.";
         }
@@ -116,6 +128,49 @@ public abstract partial class MarketPageViewModel<TRow> : ObservableObject, ILaz
             IsLoading = false;
         }
     }
+
+    /// <summary>
+    /// Background tick: silent — no loading overlay over the table and no error banner; on
+    /// failure the current rows stay and the next attempt waits a full interval.
+    /// </summary>
+    private async Task AutoRefreshIfDueAsync()
+    {
+        var interval = TimeSpan.FromMinutes(AppSettings.NormalizeMarketsRefreshMinutes(_settingsService.Settings.MarketsRefreshMinutes));
+        if (!_loadStarted || _isFetching || DateTimeOffset.Now - _lastAttemptAt < interval)
+        {
+            return;
+        }
+
+        try
+        {
+            await FetchAndApplyAsync();
+            ErrorMessage = null;  // a good background fetch clears a stale failure banner
+        }
+        catch (Exception ex) when (IsFetchFailure(ex))
+        {
+            System.Diagnostics.Debug.WriteLine($"Auto-refresh of {DisplayName} failed: {ex.Message}");
+        }
+    }
+
+    private async Task FetchAndApplyAsync()
+    {
+        _isFetching = true;
+        _lastAttemptAt = DateTimeOffset.Now;
+        try
+        {
+            _all = await FetchAsync();
+            LastUpdatedAt = DateTimeOffset.Now;
+            UpdateSummary(_all);
+            ApplyFilter();
+        }
+        finally
+        {
+            _isFetching = false;
+        }
+    }
+
+    private static bool IsFetchFailure(Exception ex) =>
+        ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
 
     protected void ApplyFilter()
     {
@@ -149,7 +204,7 @@ public sealed partial class StablecoinsViewModel : MarketPageViewModel<Stablecoi
 {
     private readonly IMarketsDataProvider _provider;
 
-    public StablecoinsViewModel(IMarketsDataProvider provider, ExportService exportService) : base(exportService)
+    public StablecoinsViewModel(IMarketsDataProvider provider, ExportService exportService, SettingsService settingsService) : base(exportService, settingsService)
     {
         _provider = provider;
     }
@@ -225,7 +280,7 @@ public sealed partial class YieldsViewModel : MarketPageViewModel<YieldPool>
 
     private readonly IMarketsDataProvider _provider;
 
-    public YieldsViewModel(IMarketsDataProvider provider, ExportService exportService) : base(exportService)
+    public YieldsViewModel(IMarketsDataProvider provider, ExportService exportService, SettingsService settingsService) : base(exportService, settingsService)
     {
         _provider = provider;
     }
@@ -322,7 +377,7 @@ public sealed partial class DexsViewModel : MarketPageViewModel<DexVolume>
 {
     private readonly IMarketsDataProvider _provider;
 
-    public DexsViewModel(IMarketsDataProvider provider, ExportService exportService) : base(exportService)
+    public DexsViewModel(IMarketsDataProvider provider, ExportService exportService, SettingsService settingsService) : base(exportService, settingsService)
     {
         _provider = provider;
     }

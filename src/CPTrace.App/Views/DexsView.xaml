@@ -93,7 +93,7 @@
                 <StackPanel>
                     <TextBlock Text="ACTIVE DEXS" Style="{StaticResource KpiLabelStyle}" />
                     <TextBlock Text="{Binding DexCount, StringFormat='{}{0:N0}'}" Style="{StaticResource KpiValueStyle}" />
-                    <TextBlock Text="{Binding LastUpdatedAt, StringFormat='With volume in the last 24h · loaded {0:HH:mm}', TargetNullValue='Loading…'}" Style="{StaticResource KpiCaptionStyle}" />
+                    <TextBlock Text="{Binding LastUpdatedAt, StringFormat='With volume in the last 24h · updated {0:HH:mm}', TargetNullValue='Loading…'}" Style="{StaticResource KpiCaptionStyle}" />
                 </StackPanel>
             </Border>
         </Grid>

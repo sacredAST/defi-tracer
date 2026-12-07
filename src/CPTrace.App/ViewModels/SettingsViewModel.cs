@@ -66,6 +66,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private int _rpcHealthRefreshSeconds;
 
+    /// <summary>Background refresh choices for the Stablecoins / Yields / DEX volume pages.</summary>
+    public IReadOnlyList<int> MarketsRefreshOptions => AppSettings.MarketsRefreshOptions;
+
+    [ObservableProperty]
+    private int _marketsRefreshMinutes;
+
     [ObservableProperty]
     private string _newEndpointChainSlug = string.Empty;
 
@@ -101,6 +107,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _proxyPassword = settings.Proxy.Password;
         _tvlRefreshSeconds = settings.TvlRefreshSeconds;
         _rpcHealthRefreshSeconds = settings.RpcHealthRefreshSeconds;
+        _marketsRefreshMinutes = AppSettings.NormalizeMarketsRefreshMinutes(settings.MarketsRefreshMinutes);
 
         RefreshEndpoints();
     }
@@ -221,6 +228,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         settings.Proxy.Password = ProxyPassword;
         settings.TvlRefreshSeconds = Math.Max(30, TvlRefreshSeconds);
         settings.RpcHealthRefreshSeconds = Math.Max(10, RpcHealthRefreshSeconds);
+        settings.MarketsRefreshMinutes = AppSettings.NormalizeMarketsRefreshMinutes(MarketsRefreshMinutes);
 
         await _settingsStore.SaveAsync(settings);
         _themeService.Apply(Theme, AccentColor, Style);

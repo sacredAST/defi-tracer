@@ -101,8 +101,10 @@
                       AutomationProperties.Name="Minimum TVL" />
             <CheckBox Content="Stablecoin pools only" IsChecked="{Binding StablecoinsOnly}" Margin="0,0,20,0" />
             <CheckBox Content="No impermanent-loss risk" IsChecked="{Binding NoIlRiskOnly}" Margin="0,0,20,0" />
-            <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}"
-                       Text="{Binding ShownCount, StringFormat='{}{0:N0} pools shown'}" />
+            <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}">
+                <Run Text="{Binding ShownCount, Mode=OneWay, StringFormat='{}{0:N0} pools shown'}" />
+                <Run Text="{Binding LastUpdatedAt, Mode=OneWay, StringFormat='· updated {0:HH:mm}', TargetNullValue=''}" />
+            </TextBlock>
         </StackPanel>
 
         <Border Grid.Row="3" Style="{DynamicResource CardBorderStyle}" Padding="0,4,0,0">
