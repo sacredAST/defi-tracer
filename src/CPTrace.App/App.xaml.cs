@@ -13,8 +13,8 @@ public partial class App : Application
 {
     // Per-user names: one CPTrace per Windows session. A second launch signals the first
     // (which may be hidden in the tray) to show itself, then exits.
-    private const string InstanceMutexName = "CPTrace.SingleInstance";
-    private const string ShowEventName = "CPTrace.ShowWindow";
+    private const string InstanceMutexName = @"Local\CPTrace.SingleInstance";
+    private const string ShowEventName = @"Local\CPTrace.ShowWindow";
 
     private IHost? _host;
     private Mutex? _instanceMutex;
@@ -24,15 +24,19 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Create the show-event together with the mutex, before any slow startup work, so a
+        // second launch during the first one's startup can still signal it. The event is
+        // auto-reset and stays set until the listener (started once the window exists) consumes it.
+        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        // A crashed instance can't block us: Windows destroys the mutex when its last handle closes.
         _instanceMutex = new Mutex(initiallyOwned: true, InstanceMutexName, out var isFirstInstance);
         if (!isFirstInstance)
         {
-            if (EventWaitHandle.TryOpenExisting(ShowEventName, out var existing))
-            {
-                existing.Set();
-                existing.Dispose();
-            }
-
+            _showEvent.Set();
+            _showEvent.Dispose();
+            _showEvent = null;
+            _instanceMutex?.Dispose();
+            _instanceMutex = null;
             Shutdown();
             return;
         }
@@ -78,12 +82,12 @@ public partial class App : Application
 
     private void ListenForSecondInstance(MainWindow mainWindow)
     {
-        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        var showEvent = _showEvent!;
         var thread = new Thread(() =>
         {
             try
             {
-                while (_showEvent.WaitOne())
+                while (showEvent.WaitOne())
                 {
                     Dispatcher.BeginInvoke(() => mainWindow.ShowFromTray());
                 }
