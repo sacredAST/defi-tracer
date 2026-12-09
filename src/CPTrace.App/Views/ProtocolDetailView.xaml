@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.modernwpf.com/2019"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:charts="clr-namespace:CPTrace.App.Charts"
+             xmlns:behaviors="clr-namespace:CPTrace.App.Behaviors"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d">
@@ -37,20 +39,23 @@
                 <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
                         <TextBlock Text="TOTAL VALUE LOCKED" Style="{StaticResource KpiLabelStyle}" />
-                        <TextBlock Text="{Binding Protocol.TvlUsd, Converter={StaticResource CompactNumberConverter}}" Style="{StaticResource KpiValueStyle}" />
+                        <TextBlock Text="{Binding Protocol.TvlUsd, Converter={StaticResource CompactNumberConverter}}" Style="{StaticResource KpiValueStyle}" HorizontalAlignment="Left"
+                                   behaviors:ClickToCopy.Text="{Binding Protocol.TvlUsd, StringFormat='${0:#,##0}'}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
                         <TextBlock Text="24H CHANGE" Style="{StaticResource KpiLabelStyle}" />
-                        <TextBlock Text="{Binding Protocol.Change1dPct, Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource KpiValueStyle}"
+                        <TextBlock Text="{Binding Protocol.Change1dPct, Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource KpiValueStyle}" HorizontalAlignment="Left"
+                                   behaviors:ClickToCopy.Text="{Binding Protocol.Change1dPct, StringFormat='{}{0:+0.00;-0.00;0.00}%'}"
                                    Foreground="{Binding Protocol.Change1dPct, Converter={StaticResource ChangeToBrushConverter}}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
                         <TextBlock Text="7D CHANGE" Style="{StaticResource KpiLabelStyle}" />
-                        <TextBlock Text="{Binding Protocol.Change7dPct, Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource KpiValueStyle}"
+                        <TextBlock Text="{Binding Protocol.Change7dPct, Converter={StaticResource ChangePercentConverter}}" Style="{StaticResource KpiValueStyle}" HorizontalAlignment="Left"
+                                   behaviors:ClickToCopy.Text="{Binding Protocol.Change7dPct, StringFormat='{}{0:+0.00;-0.00;0.00}%'}"
                                    Foreground="{Binding Protocol.Change7dPct, Converter={StaticResource ChangeToBrushConverter}}" />
                     </StackPanel>
                 </Border>
@@ -68,7 +73,7 @@
                     <TextBlock Text="TVL history" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock Text="Daily total value locked across every chain this protocol is on" Style="{StaticResource CardCaptionStyle}" Margin="0,2,0,12" />
                     <Grid Height="360">
-                        <lvc:CartesianChart Series="{Binding Series}"
+                        <lvc:CartesianChart Series="{Binding Series}" charts:TimelineChart.IsTimeline="True"
                                             XAxes="{Binding XAxes}"
                                             YAxes="{Binding YAxes}"
                                             Background="Transparent"
@@ -96,6 +101,7 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}" />
                     </Grid>
+                    <TextBlock Text="Hover to read any day's value · scroll to zoom · drag to pan · double-click to reset" Style="{StaticResource CardCaptionStyle}" Margin="0,8,0,0" Opacity="0.8" />
                 </StackPanel>
             </Border>
 
@@ -112,7 +118,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{StaticResource PillStyle}" Background="{DynamicResource AccentSoftBrush}" Padding="12,5" Margin="0,0,8,8">
-                                    <TextBlock Text="{Binding}" FontSize="12" FontWeight="Bold"
+                                    <TextBlock Text="{Binding}" FontSize="12" FontWeight="Bold" behaviors:ClickToCopy.Text="{Binding}"
                                                Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
                                 </Border>
                             </DataTemplate>

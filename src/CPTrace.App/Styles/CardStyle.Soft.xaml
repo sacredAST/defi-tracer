@@ -152,14 +152,8 @@
     </Style>
 
     <!-- Rounded "pill" search box with room on the left for an overlaid magnifying-glass icon. -->
-    <Style x:Key="SearchBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="34,6,12,6" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="ui:ControlHelper.CornerRadius" Value="18" />
-    </Style>
+    <!-- Search box shape for this pack; the style itself lives in App.xaml (it must inherit ModernWpf's TextBox style). -->
+    <CornerRadius x:Key="SearchBoxCornerRadius">18</CornerRadius>
 
     <!-- Flat column header: no button bevel/gripper, small muted uppercase label, single hairline. -->
     <Style x:Key="FlatGridViewColumnHeaderStyle" TargetType="GridViewColumnHeader">

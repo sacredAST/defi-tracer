@@ -19,6 +19,20 @@
                 <!-- Custom title bar, caption buttons, tray/dropdown menus. -->
                 <ResourceDictionary Source="Styles/Chrome.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!--
+                Rounded search box. Defined here, not in the swappable style packs, because it must be
+                BasedOn ModernWpf's TextBox style (only reachable from this dictionary): without it the
+                box fell back to the plain Windows template — black text on the dark theme, square
+                corners, no placeholder. Each pack supplies SearchBoxCornerRadius.
+            -->
+            <Style x:Key="SearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="34,6,12,6" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="ui:ControlHelper.CornerRadius" Value="{DynamicResource SearchBoxCornerRadius}" />
+            </Style>
             <conv:ChainsJoinConverter x:Key="ChainsJoinConverter" />
             <conv:CompactNumberConverter x:Key="CompactNumberConverter" />
             <conv:ChangePercentConverter x:Key="ChangePercentConverter" />

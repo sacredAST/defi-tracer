@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CPTrace.App.Charts;
 using CPTrace.Core.Abstractions;
 using CPTrace.Core.Analytics;
 using CPTrace.Core.Formatting;
@@ -61,9 +62,6 @@ public sealed partial class CompareViewModel : ObservableObject
     {
         new(0x3B, 0x82, 0xF6), new(0xF5, 0x9E, 0x0B), new(0x10, 0xB9, 0x81), new(0xF4, 0x3F, 0x5E), new(0xA8, 0x55, 0xF7),
     };
-
-    private static readonly SolidColorPaint AxisLabelPaint = new(new SKColor(0x90, 0x90, 0x90));
-    private static readonly SolidColorPaint GridPaint = new(new SKColor(0x80, 0x80, 0x80, 0x30));
 
     private readonly Dispatcher _dispatcher;
     private readonly ITvlDataProvider _dataProvider;
@@ -231,43 +229,31 @@ public sealed partial class CompareViewModel : ObservableObject
         Series.Clear();
         var now = DateTimeOffset.UtcNow;
         var percent = SelectedMode == CompareMode.Percent;
+        DateTime? minDate = null, maxDate = null;
 
         foreach (var item in Selected.Where(s => s.Points is { Count: > 0 }))
         {
             var sliced = TvlSeriesMath.Slice(item.Points!, SelectedRange, now);
             var plotted = percent ? TvlSeriesMath.ToPercentChange(sliced) : sliced;
 
-            Series.Add(new LineSeries<DateTimePoint>
+            var values = plotted.Select(p => new DateTimePoint(p.Timestamp.UtcDateTime, p.TvlUsd)).ToList();
+            Series.Add(TimelineChart.Line(item.Name, values, item.Color, percent ? FormatPercent : TimelineChart.FormatUsdExact));
+            if (values.Count > 0)
             {
-                Name = item.Name,
-                Values = plotted.Select(p => new DateTimePoint(p.Timestamp.UtcDateTime, p.TvlUsd)).ToList(),
-                Fill = null,
-                Stroke = new SolidColorPaint(item.Color, 2.5f),
-                GeometrySize = 0,
-                LineSmoothness = 0,
-            });
+                minDate = minDate is { } a && a < values[0].DateTime ? a : values[0].DateTime;
+                maxDate = maxDate is { } b && b > values[^1].DateTime ? b : values[^1].DateTime;
+            }
         }
 
-        XAxes = new[]
+        var timeAxis = new TimeAxis();
+        if (minDate is { } min && maxDate is { } max)
         {
-            new Axis
-            {
-                Labeler = value => new DateTime((long)value).ToString(SelectedRange is CompareRange.Days30 or CompareRange.Days90 ? "MMM d" : "MMM yyyy"),
-                LabelsPaint = AxisLabelPaint,
-                SeparatorsPaint = GridPaint,
-            },
-        };
+            timeAxis.SetDataRange(min, max);
+        }
 
-        YAxes = new[]
-        {
-            new Axis
-            {
-                Labeler = percent
-                    ? value => $"{(value > 0 ? "+" : string.Empty)}{value:0.#}%"
-                    : value => CompactNumberFormatter.FormatUsd(value),
-                LabelsPaint = AxisLabelPaint,
-                SeparatorsPaint = GridPaint,
-            },
-        };
+        XAxes = new Axis[] { timeAxis };
+        YAxes = new[] { TimelineChart.ValueAxis(percent ? FormatPercent : value => CompactNumberFormatter.FormatUsd(value)) };
     }
+
+    private static string FormatPercent(double value) => $"{(value > 0 ? "+" : string.Empty)}{value:0.##}%";
 }

@@ -142,14 +142,8 @@
         </Setter>
     </Style>
 
-    <Style x:Key="SearchBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="34,6,12,6" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="ui:ControlHelper.CornerRadius" Value="4" />
-    </Style>
+    <!-- Search box shape for this pack; the style itself lives in App.xaml (it must inherit ModernWpf's TextBox style). -->
+    <CornerRadius x:Key="SearchBoxCornerRadius">4</CornerRadius>
 
     <Style x:Key="FlatGridViewColumnHeaderStyle" TargetType="GridViewColumnHeader">
         <Setter Property="Background" Value="Transparent" />

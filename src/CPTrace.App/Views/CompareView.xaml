@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.modernwpf.com/2019"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:charts="clr-namespace:CPTrace.App.Charts"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d">
@@ -190,10 +191,13 @@
                 <DockPanel>
                 <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource CardCaptionStyle}" TextWrapping="Wrap" Margin="0,10,0,0"
                            Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}"
+                           Text="Hover to read every series on that day · scroll to zoom · drag to pan · double-click to reset" />
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource CardCaptionStyle}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}"
                            Text="Chain history uses DefiLlama's historical series, which leaves out some categories (such as liquid staking) that the live totals on the Dashboard include — so a chain's latest point here can sit below its Dashboard TVL." />
                 <Grid>
                     <lvc:CartesianChart Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"
-                                        Background="Transparent" TooltipPosition="Top" LegendPosition="Hidden"
+                                        Background="Transparent" LegendPosition="Hidden" charts:TimelineChart.IsTimeline="True"
                                         Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                 Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">

@@ -24,6 +24,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        var debugInstance = IsDebugTestInstance();
+        if (debugInstance)
+        {
+            await StartAppAsync(debugInstance);
+            return;
+        }
+
         // Create the show-event together with the mutex, before any slow startup work, so a
         // second launch during the first one's startup can still signal it. The event is
         // auto-reset and stays set until the listener (started once the window exists) consumes it.
@@ -41,6 +48,11 @@ public partial class App : Application
             return;
         }
 
+        await StartAppAsync(debugInstance: false);
+    }
+
+    private async Task StartAppAsync(bool debugInstance)
+    {
         _host = Host.CreateDefaultBuilder()
             .ConfigureServices(services =>
             {
@@ -75,9 +87,34 @@ public partial class App : Application
         themeService.Apply(settingsService.Settings.Theme, settingsService.Settings.AccentColor, settingsService.Settings.Style);
 
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+        if (debugInstance)
+        {
+            // Off-screen and never activated: can be captured by handle without covering the
+            // user's own (real) CPTrace or stealing focus.
+            mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+            mainWindow.Left = -20000;
+            mainWindow.Top = 0;
+            mainWindow.ShowActivated = false;
+            mainWindow.Show();
+            return;
+        }
+
         mainWindow.Show();
 
         ListenForSecondInstance(mainWindow);
+    }
+
+    /// <summary>
+    /// Debug builds only: CPTRACE_DEBUG_INSTANCE=1 runs a test copy beside the user's instance
+    /// (no single-instance lock, no show-event listener, window placed off-screen).
+    /// </summary>
+    private static bool IsDebugTestInstance()
+    {
+#if DEBUG
+        return Environment.GetEnvironmentVariable("CPTRACE_DEBUG_INSTANCE") == "1";
+#else
+        return false;
+#endif
     }
 
     private void ListenForSecondInstance(MainWindow mainWindow)

@@ -18,7 +18,7 @@ public partial class MainWindow : Window
 
     private const string AppIconUri = "pack://application:,,,/CPTrace.App;component/Assets/app.ico";
 
-    public MainWindow(MainViewModel viewModel, SettingsService settings, AlertService alerts)
+    public MainWindow(MainViewModel viewModel, SettingsService settings, AlertService alerts, ToastService toast)
     {
         InitializeComponent();
         _viewModel = viewModel;
@@ -27,6 +27,7 @@ public partial class MainWindow : Window
 
         _viewModel.ShowWindowRequested += (_, _) => BringToFront();
         _viewModel.QuitRequested += (_, _) => Quit();
+        Behaviors.ClickToCopy.Copied += (_, text) => toast.Show("Copied to clipboard", text, ToastKind.Success);
         alerts.AlertFired += (_, alert) => Notify($"Alert · {alert.Rule.Name}", alert.Message, NotificationIcon.Warning);
 
         StateChanged += (_, _) => UpdateMaximizedLayout();

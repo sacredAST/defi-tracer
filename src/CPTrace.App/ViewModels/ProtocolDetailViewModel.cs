@@ -1,19 +1,17 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CPTrace.App.Charts;
 using CPTrace.Core.Abstractions;
 using CPTrace.Core.Models;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
-using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 
 namespace CPTrace.App.ViewModels;
 
 public sealed partial class ProtocolDetailViewModel : ObservableObject
 {
-    private static readonly SolidColorPaint AxisLabelPaint = new(new SKColor(0x90, 0x90, 0x90));
-
     private readonly ITvlDataProvider _dataProvider;
 
     public Protocol Protocol { get; }
@@ -54,33 +52,12 @@ public sealed partial class ProtocolDetailViewModel : ObservableObject
 
             if (HasHistory)
             {
-                Series.Add(new LineSeries<DateTimePoint>
-                {
-                    Values = values,
-                    Fill = null,
-                    Stroke = new SolidColorPaint(new SKColor(0x00, 0x78, 0xD4), 3),
-                    GeometrySize = 0,
-                    LineSmoothness = 0.25,
-                    Name = Protocol.Name,
-                });
+                Series.Add(TimelineChart.Line(Protocol.Name, values, new SKColor(0x63, 0x66, 0xF1), TimelineChart.FormatUsdExact, 2.5f, fill: true));
 
-                XAxes = new[]
-                {
-                    new Axis
-                    {
-                        Labeler = value => new DateTime((long)value).ToString("MMM yyyy"),
-                        LabelsPaint = AxisLabelPaint,
-                    },
-                };
-
-                YAxes = new[]
-                {
-                    new Axis
-                    {
-                        Labeler = value => CPTrace.Core.Formatting.CompactNumberFormatter.FormatUsd(value),
-                        LabelsPaint = AxisLabelPaint,
-                    },
-                };
+                var timeAxis = new TimeAxis();
+                timeAxis.SetDataRange(values[0].DateTime, values[^1].DateTime);
+                XAxes = new Axis[] { timeAxis };
+                YAxes = new[] { TimelineChart.ValueAxis(CPTrace.Core.Formatting.CompactNumberFormatter.FormatUsd) };
             }
         }
         catch (Exception ex)
